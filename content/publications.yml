@@ -1,0 +1,762 @@
+# Publications. Schema: docs/SPEC.md section 5.3.
+#
+# One entry per paper. The page groups by `year` (newest first) and keeps this file's order inside
+# a year. The home page shows the entries with `selected: true` in this file's order, and stops
+# after `home.publications` of them (site.yml). So the selected block comes first and follows the
+# order of the CV's selected list, and a comment in it marks where the home page stops.
+#
+# How the list was curated from the Google Scholar profile (December 2026):
+# - A preprint and its published version are one entry, with the published title and venue.
+# - Titles, author order, venues and years follow the public page of each paper (publisher or
+#   proceedings page, DOI record, or arXiv). Conference papers carry the year of the conference.
+# - Author lists stop where Scholar cut them, and `et_al: true` marks those. The names after the
+#   cut are not filled in, except in the two entries that say so.
+#
+# To add a paper: copy an entry and keep the field order. Put a new selected paper in the first
+# block. Add a link only after opening it and checking that the title on the page matches.
+
+# ---- Selected: the CV's selected list, in its order. The home page shows the top of it ---------
+
+- title: "ReVision3D: Attribution-Guided Recursive Self-Improvement for 3D Medical Perception"
+  authors: ["H. H. Lee", "Y. Zhou", "Y. Yu", "S. Gu", "Y. Wu"]
+  et_al: false
+  venue: "arXiv"
+  year: 2026
+  type: preprint
+  selected: true
+  summary: "Treats annotated CT volumes as replay environments, so a self-improving system can trace each missed lesion to the stage that lost it; revising perception reached 79% liver-lesion and 83% kidney-tumor recall at under 0.4 false positives per patient, for lesions of at least 1 mL."
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2609.32984"}
+    - {label: "Project", url: "https://leeh43.github.io/ReVision3D/"}
+    - {label: "Code", url: "https://github.com/leeh43/ReVision3D"}
+    - {label: "Post", url: "blog/revision3d-self-improvement/"}
+
+- title: "Knowledge Transfer Scaling Laws for 3D Medical Imaging"
+  authors: ["H. H. Lee", "D. Du", "C. Wang", "Y. Huo", "S. Gu", "J. Gee", "Y. Wu"]
+  et_al: false
+  venue: "NeurIPS"
+  year: 2026
+  type: conference
+  selected: true
+  summary: "Casts the pretraining data mixture for 3D medical imaging (CT, MRI, PET) as a scaling-law problem: transfer between domains is sharply asymmetric, and transfer-aware allocation consistently outperforms uniform and size-proportional heuristics under a fixed compute budget."
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2605.06859"}
+    - {label: "NeurIPS 2026", url: "https://neurips.cc/virtual/2026/poster/149904"}
+    - {label: "Post", url: "blog/knowledge-transfer-scaling-laws/"}
+
+- title: "Spatially-Adaptive Gradient Re-parameterization for 3D Large Kernel Optimization"
+  authors: ["H. H. Lee", "Q. Liu", "S. Bao", "Y. Huo", "B. A. Landman"]
+  et_al: false
+  venue: "ICML"
+  year: 2026
+  type: conference
+  selected: true
+  summary: "Rep3D: naively scaling up 3D convolution kernels (for example to 21×21×21) often fails to improve segmentation because central elements converge fast while peripheral ones lag, so a small learnable spatial bias re-weights kernel updates during training and is discarded at inference."
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2505.19603"}
+    - {label: "ICML 2026", url: "https://icml.cc/virtual/2026/poster/60610"}
+    - {label: "Project", url: "https://leeh43.github.io/Rep3D-page/"}
+    - {label: "Code", url: "https://github.com/leeh43/Rep3D"}
+    - {label: "Post", url: "blog/why-large-3d-kernels-fail-to-train/"}
+
+- title: "3D UX-Net: A Large Kernel Volumetric ConvNet Modernizing Hierarchical Transformer for Medical Image Segmentation"
+  authors: ["H. H. Lee", "S. Bao", "Y. Huo", "B. A. Landman"]
+  et_al: false
+  venue: "ICLR"
+  year: 2023
+  type: conference
+  selected: true
+  summary: "3D UX-Net, a lightweight volumetric ConvNet that adapts the hierarchical transformer with ConvNet modules, using depth-wise convolutions with large kernels (starting from 7×7×7); it competes favorably with transformers such as SwinUNETR on three public brain and abdominal datasets."
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2209.15076"}
+    - {label: "ICLR 2023", url: "https://iclr.cc/virtual/2023/poster/11340"}
+    - {label: "Code", url: "https://github.com/MASILab/3DUX-Net"}
+
+- title: "A foundation model for joint segmentation, detection and recognition of biomedical objects across nine modalities"
+  authors: ["T. Zhao", "Y. Gu", "J. Yang", "N. Usuyama", "H. H. Lee", "S. Kiblawi", "T. Naumann", "J. Gao"]
+  et_al: true
+  venue: "Nature Methods"
+  year: 2024
+  type: journal
+  selected: true
+  summary: "BiomedParse, one foundation model for joint segmentation, detection and recognition of biomedical objects across nine imaging modalities."
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1038/s41592-024-02499-w"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2405.12971"}
+    - {label: "Project", url: "https://microsoft.github.io/BiomedParse/"}
+
+- title: "Benchmarks and methods for 3D medical image retrieval"
+  authors: ["A. Ben Abacha", "A. Santamaría-Pang", "H. H. Lee", "J. Merkow", "Q. Cai"]
+  et_al: true
+  venue: "Scientific Reports"
+  year: 2026
+  type: journal
+  note: "Equal contribution"
+  selected: true
+  summary: "3D-MIR, a benchmark and empirical study of 3D medical image retrieval in radiology."
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1038/s41598-026-38473-z"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2311.13752"}
+    - {label: "Code", url: "https://github.com/abachaa/3D-MIR"}
+
+# ---- Selected, but not on the home page while `home.publications` in site.yml is 6 --------------
+# The entries from here to the end of the selected block are in the CV's selected list too. The
+# home page stops above this line, and the publications page lists every paper without its
+# summary, so the summaries below are not shown anywhere yet. To show them, raise
+# `home.publications`. Move this comment when that number or the order of the block changes.
+
+- title: "Boltzmann Attention Sampling for Image Analysis with Small Objects"
+  authors: ["T. Zhao", "S. Kiblawi", "N. Usuyama", "H. H. Lee", "S. Preston", "H. Poon", "M. Wei"]
+  et_al: false
+  venue: "CVPR"
+  year: 2025
+  type: conference
+  selected: true
+  summary: "BoltzFormer, a transformer with dynamic sparse attention for small objects such as lung nodules and tumor lesions: it samples where to attend from a Boltzmann distribution with an annealing schedule, improving small-object segmentation while reducing attention computation by an order of magnitude."
+  links:
+    - {label: "Paper", url: "https://openaccess.thecvf.com/content/CVPR2025/html/Zhao_Boltzmann_Attention_Sampling_for_Image_Analysis_with_Small_Objects_CVPR_2025_paper.html"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2503.02841"}
+
+# The CV lists this paper as "Text-Promptable 3D Medical Image Segmentation with Fractal Volumetric
+# Encoding". It is BiomedParse-V (confirmed by the owner, 2026-12-12); title and venue follow the
+# published record.
+- title: "BiomedParse-V: Scaling Foundation Model for Universal Text-Guided Volumetric Biomedical Image Segmentation"
+  authors: ["T. Zhao", "H. H. Lee", "A. Santamaria-Pang", "N. C. Codella", "S. Kiblawi", "Y. Gu"]
+  et_al: true
+  venue: "CVPR Challenge on Foundation Models for 3D Biomedical Image Segmentation"
+  year: 2025
+  type: workshop
+  selected: true
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-032-23496-4_7"}
+
+- title: "Scaling Up 3D Kernels with Bayesian Frequency Re-parameterization for Medical Image Segmentation"
+  authors: ["H. H. Lee", "Q. Liu", "S. Bao", "Q. Yang", "X. Yu", "L. Y. Cai", "T. Li", "Y. Huo", "X. Koutsoukos"]
+  et_al: true
+  venue: "MICCAI"
+  year: 2023
+  type: conference
+  note: "Top 13.6%"
+  selected: true
+  summary: "RepUX-Net, a pure CNN with a simple large-kernel block that models spatial frequency as a Bayesian prior to re-parameterize convolution weights during training; it competes favorably with 3D UX-Net and SwinUNETR on six public datasets."
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-031-43901-8_60"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2303.05785"}
+    - {label: "Code", url: "https://github.com/MASILab/RepUX-Net"}
+
+- title: "UNesT: Local spatial representation learning with hierarchical transformer for efficient medical segmentation"
+  authors: ["X. Yu", "Q. Yang", "Y. Zhou", "L. Y. Cai", "R. Gao", "H. H. Lee", "T. Li", "S. Bao", "Z. Xu"]
+  et_al: true
+  venue: "Medical Image Analysis"
+  year: 2023
+  type: journal
+  selected: true
+  summary: "UNesT, a 3D segmentation transformer whose encoder aggregates spatially adjacent patch sequences hierarchically; it segments the whole brain into 133 tissue classes with a single network, outperforming SLANT27, an ensemble of 27 networks."
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1016/j.media.2023.102939"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2209.14378"}
+
+# ---- 2026 ----------------------------------------------------------------------------------------
+- title: "Multimodal deep learning using pre-transplant CT images predicts cardiovascular events after liver transplantation"
+  authors: ["Z. Finer", "H. Yi", "C. Chen", "T. Yao", "H. H. Lee", "K. Ramadass", "Y. Huo", "J. Annis"]
+  et_al: true
+  venue: "Liver Transplantation"
+  year: 2026
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1097/lvt.0000000000000874"}
+
+- title: "SWE-Together: Evaluating Coding Agents in Interactive User Sessions"
+  authors: ["Y. Wu", "Z. Zhao", "S. Li", "H. H. Lee", "J. Zhu", "S. Wu", "T. Yu", "S. Li", "L. Zhang", "X. Fan", "S. Li"]
+  et_al: false
+  venue: "arXiv"
+  year: 2026
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2606.29957"}
+    - {label: "Project", url: "https://togetherbench.com"}
+
+# Scholar shows the first eight of 32 authors. The list is extended from the journal page up to
+# the owner's position (17th) so that the name appears.
+- title: "Evaluating the robustness and readiness of large frontier models in health AI applications"
+  authors: ["Y. Gu", "J. Fu", "X. Liu", "J. M. J. Valanarasu", "N. C. F. Codella", "R. Tan", "Q. Liu", "Y. Jin", "S. Zhang", "J. Wang", "R. Wang", "L. Song", "G. Qin", "N. Usuyama", "C. Wong", "H. Cheng", "H. H. Lee"]
+  et_al: true
+  venue: "Nature Medicine"
+  year: 2026
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1038/s41591-026-04501-8"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2509.18234"}
+
+# ---- 2025 ----------------------------------------------------------------------------------------
+- title: "WaveFormer: A 3D Transformer with Wavelet-Driven Feature Representation for Efficient Medical Image Segmentation"
+  authors: ["M. M. Al Hasan", "M. Zaman", "A. Jawad", "A. Santamaria-Pang", "H. H. Lee"]
+  et_al: true
+  venue: "MICCAI"
+  year: 2025
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-032-04965-0_64"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2503.23764"}
+
+# Scholar shows the first six of 30 authors. The list is extended from the publisher record up to
+# the owner's position (8th) so that the name appears.
+- title: "Brain age identification from diffusion MRI synergistically predicts neurodegenerative disease"
+  authors: ["C. Gao", "M. E. Kim", "K. Ramadass", "P. Kanakaraj", "A. R. Krishnan", "A. M. Saunders", "N. R. Newlin", "H. H. Lee"]
+  et_al: true
+  venue: "Imaging Neuroscience"
+  year: 2025
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1162/imag_a_00552"}
+
+# TODO(owner): the arXiv record spells the third author "Merkov"; the CV and the other papers say "Merkow".
+- title: "Multi-Modal Mamba Modeling for Survival Prediction (M4Survive): Adapting Joint Foundation Model Representations"
+  authors: ["H. H. Lee", "A. Santamaria-Pang", "J. Merkow", "M. Lungren", "I. Tarapov"]
+  et_al: false
+  venue: "arXiv"
+  year: 2025
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2503.10057"}
+
+- title: "Multi-contrast computed tomography atlas of healthy pancreas with dense displacement sampling registration"
+  authors: ["Y. Zhou", "H. H. Lee", "Y. Tang", "X. Yu", "Q. Yang", "M. E. Kim", "L. W. Remedios", "S. Bao"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2025
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.12.2.024006"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2306.01853"}
+
+# ---- 2024 ----------------------------------------------------------------------------------------
+- title: "Data-driven nucleus subclassification on colon hematoxylin and eosin using style-transferred digital pathology"
+  authors: ["L. W. Remedios", "S. Bao", "S. W. Remedios", "H. H. Lee", "L. Y. Cai", "T. Li", "R. Deng"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2024
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.11.6.067501"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2407.06116"}
+
+- title: "Super-resolution multi-contrast unbiased eye atlases with deep probabilistic refinement"
+  authors: ["H. H. Lee", "A. M. Saunders", "M. E. Kim", "S. W. Remedios", "L. W. Remedios", "Y. Tang"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2024
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.11.6.064004"}
+
+- title: "MedImageInsight: An Open-Source Embedding Model for General Domain Medical Imaging"
+  authors: ["N. C. F. Codella", "Y. Jin", "S. Jain", "Y. Gu", "H. H. Lee", "A. Ben Abacha"]
+  et_al: true
+  venue: "arXiv"
+  year: 2024
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2410.06542"}
+
+- title: "Tractography from T1-weighted MRI: Empirically exploring the clinical viability of streamline propagation without diffusion MRI"
+  authors: ["L. Y. Cai", "H. H. Lee", "G. W. Johnson", "N. R. Newlin", "K. Ramadass", "M. E. Kim"]
+  et_al: true
+  venue: "Imaging Neuroscience"
+  year: 2024
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1162/imag_a_00259"}
+
+- title: "Enhancing Single-Slice Segmentation with 3D-to-2D Unpaired Scan Distillation"
+  authors: ["X. Yu", "Q. Yang", "H. Liu", "H. H. Lee", "Y. Tang", "L. W. Remedios", "M. E. Kim", "R. Zhang"]
+  et_al: true
+  venue: "arXiv"
+  year: 2024
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2406.12254"}
+
+- title: "Mitigating Over-Saturated Fluorescence Images Through a Semi-Supervised Generative Adversarial Network"
+  authors: ["S. Bao", "J. Guo", "H. H. Lee", "R. Deng", "C. Cui", "L. W. Remedios", "Q. Liu", "Q. Yang"]
+  et_al: true
+  venue: "ISBI"
+  year: 2024
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1109/isbi56570.2024.10635687"}
+
+- title: "Nucleus subtype classification using inter-modality learning"
+  authors: ["L. W. Remedios", "S. Bao", "S. W. Remedios", "H. H. Lee", "L. Y. Cai", "T. Li", "R. Deng"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2024
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.3006237"}
+
+- title: "Inter-vendor harmonization of CT reconstruction kernels using unpaired image translation"
+  authors: ["A. R. Krishnan", "K. Xu", "T. Li", "C. Gao", "L. W. Remedios", "P. Kanakaraj", "H. H. Lee"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2024
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.3006608"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2309.12953"}
+
+- title: "Predicting age from white matter diffusivity with residual learning"
+  authors: ["C. Gao", "M. E. Kim", "H. H. Lee", "Q. Yang", "N. M. Khairi", "P. Kanakaraj", "N. R. Newlin"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2024
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.3006525"}
+
+- title: "Characterizing low-cost registration for photographic images to computed tomography"
+  authors: ["M. E. Kim", "H. H. Lee", "K. Ramadass", "C. Gao", "K. Van Schaik", "E. Tkaczyk"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2024
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.3005578"}
+
+- title: "Enhancing hierarchical transformers for whole brain segmentation with intracranial measurements integration"
+  authors: ["X. Yu", "Y. Tang", "Q. Yang", "H. H. Lee", "S. Bao", "Y. Huo", "B. A. Landman"]
+  et_al: false
+  venue: "SPIE Medical Imaging"
+  year: 2024
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.3009084"}
+
+- title: "DeepN4: Learning N4ITK Bias Field Correction for T1-weighted Images"
+  authors: ["P. Kanakaraj", "T. Yao", "L. Y. Cai", "H. H. Lee", "N. R. Newlin", "M. E. Kim", "C. Gao"]
+  et_al: true
+  venue: "Neuroinformatics"
+  year: 2024
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/s12021-024-09655-9"}
+
+- title: "Deep conditional generative model for longitudinal single-slice abdominal computed tomography harmonization"
+  authors: ["X. Yu", "Q. Yang", "Y. Tang", "R. Gao", "S. Bao", "L. Y. Cai", "H. H. Lee", "Y. Huo", "A. Z. Moore"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2024
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.11.2.024008"}
+
+- title: "Foundation Models for Biomedical Image Segmentation: A Survey"
+  authors: ["H. H. Lee", "Y. Gu", "T. Zhao", "Y. Xu", "J. Yang", "N. Usuyama", "C. Wong", "M. Wei"]
+  et_al: true
+  venue: "arXiv"
+  year: 2024
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2401.07654"}
+
+# ---- 2023 ----------------------------------------------------------------------------------------
+# MIDL 2023 (10-12 July 2023). The proceedings volume, PMLR 227, is dated 2024, which is the year Scholar shows.
+- title: "Alleviating tiling effect by random walk sliding window in high-resolution histological whole slide image synthesis"
+  authors: ["S. Bao", "H. H. Lee", "Q. Yang", "L. W. Remedios", "R. Deng", "C. Cui", "L. Y. Cai", "K. Xu"]
+  et_al: true
+  venue: "MIDL"
+  year: 2023
+  type: conference
+  links:
+    - {label: "Paper", url: "https://proceedings.mlr.press/v227/bao24a.html"}
+
+- title: "DeformUX-Net: Exploring a 3D Foundation Backbone for Medical Image Segmentation with Depthwise Deformable Convolution"
+  authors: ["H. H. Lee", "Q. Liu", "Q. Yang", "X. Yu", "S. Bao", "Y. Huo", "B. A. Landman"]
+  et_al: false
+  venue: "arXiv"
+  year: 2023
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2310.00199"}
+
+# Scholar lists the arXiv preprint only; the journal version has the same title and authors.
+- title: "Digital Modeling on Large Kernel Metamaterial Neural Network"
+  authors: ["Q. Liu", "H. Zheng", "B. T. Swartz", "H. H. Lee", "Z. Asad", "I. Kravchenko", "J. G. Valentine"]
+  et_al: true
+  venue: "Journal of Imaging Science and Technology"
+  year: 2023
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.2352/j.imagingsci.technol.2023.67.6.060404"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2307.11862"}
+
+- title: "Quantifying emphysema in lung screening computed tomography with robust automated lobe segmentation"
+  authors: ["T. Z. Li", "H. H. Lee", "K. Xu", "R. Gao", "B. M. Dawant", "F. Maldonado", "K. L. Sandler"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2023
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.10.4.044002"}
+
+- title: "Single slice thigh CT muscle group segmentation with domain adaptation and self-training"
+  authors: ["Q. Yang", "X. Yu", "H. H. Lee", "L. Y. Cai", "K. Xu", "S. Bao", "Y. Huo", "A. Z. Moore"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2023
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.10.4.044001"}
+
+# Author order follows the journal version (Scholar shows the preprint order).
+- title: "Semantic-Aware Contrastive Learning for Multi-Object Medical Image Segmentation"
+  authors: ["H. H. Lee", "Y. Tang", "Q. Yang", "X. Yu", "L. Y. Cai", "L. W. Remedios", "S. Bao"]
+  et_al: true
+  venue: "IEEE Journal of Biomedical and Health Informatics"
+  year: 2023
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1109/jbhi.2023.3285230"}
+
+- title: "Region-based Contrastive Pretraining for Medical Image Retrieval with Anatomic Query"
+  authors: ["H. H. Lee", "A. Santamaria-Pang", "J. Merkow", "O. Oktay", "F. Pérez-García"]
+  et_al: true
+  venue: "arXiv"
+  year: 2023
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2305.05598"}
+
+- title: "Longitudinal Multimodal Transformer Integrating Imaging and Latent Clinical Signatures from Routine EHRs for Pulmonary Nodule Classification"
+  authors: ["T. Z. Li", "J. M. Still", "K. Xu", "H. H. Lee", "L. Y. Cai", "A. R. Krishnan", "R. Gao", "M. S. Khan"]
+  et_al: true
+  venue: "MICCAI"
+  year: 2023
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-031-43895-0_61"}
+
+- title: "Topological-preserving membrane skeleton segmentation in multiplex immunofluorescence imaging"
+  authors: ["S. Bao", "C. Cui", "J. Li", "Y. Tang", "H. H. Lee", "R. Deng", "L. W. Remedios", "X. Yu", "Q. Yang"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2023
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2654087"}
+
+- title: "Implementation considerations for deep learning with diffusion MRI streamline tractography"
+  authors: ["L. Y. Cai", "H. H. Lee", "N. R. Newlin", "M. E. Kim", "D. Moyer", "F. Rheault", "K. G. Schilling"]
+  et_al: true
+  venue: "bioRxiv"
+  year: 2023
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1101/2023.04.03.535465"}
+
+- title: "Unsupervised registration refinement for generating unbiased eye atlas"
+  authors: ["H. H. Lee", "Y. Tang", "S. Bao", "Q. Yang", "X. Yu", "K. L. Schey", "J. M. Spraggins", "Y. Huo"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2023
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2653753"}
+
+- title: "Longitudinal variability analysis on low-dose abdominal CT with deep learning-based segmentation"
+  authors: ["X. Yu", "Y. Tang", "Q. Yang", "H. H. Lee", "R. Gao", "S. Bao", "A. Z. Moore", "L. Ferrucci"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2023
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2653762"}
+
+# Scholar lists the bioRxiv preprint only. Published at MIDL 2023 (PMLR 227, proceedings dated 2024).
+- title: "Convolutional-recurrent neural networks approximate diffusion tractography from T1-weighted MRI and associated anatomical context"
+  authors: ["L. Y. Cai", "H. H. Lee", "N. R. Newlin", "C. I. Kerley", "P. Kanakaraj", "Q. Yang"]
+  et_al: true
+  venue: "MIDL"
+  year: 2023
+  type: conference
+  links:
+    - {label: "Paper", url: "https://proceedings.mlr.press/v227/cai24a.html"}
+    - {label: "bioRxiv", url: "https://doi.org/10.1101/2023.02.25.530046"}
+
+- title: "Exploring Explainable Optimization in Medical Segmentation Network for Multi-Scale Generalization with Anatomical Atlas"
+  authors: ["H. H. Lee"]
+  et_al: false
+  venue: "Ph.D. dissertation, Vanderbilt University"
+  year: 2023
+  type: thesis
+  links:
+    - {label: "Dissertation", url: "https://hdl.handle.net/1803/18351"}
+
+# ---- 2022 ----------------------------------------------------------------------------------------
+- title: "Adaptive Contrastive Learning with Dynamic Correlation for Multi-Phase Organ Segmentation"
+  authors: ["H. H. Lee", "Y. Tang", "H. Liu", "Y. Fan", "L. Y. Cai", "Q. Yang", "X. Yu", "S. Bao", "Y. Huo"]
+  et_al: true
+  venue: "arXiv"
+  year: 2022
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2210.08652"}
+
+- title: "Reducing Positional Variance in Cross-sectional Abdominal CT Slices with Deep Conditional Generative Models"
+  authors: ["X. Yu", "Q. Yang", "Y. Tang", "R. Gao", "S. Bao", "L. Y. Cai", "H. H. Lee", "Y. Huo", "A. Z. Moore"]
+  et_al: true
+  venue: "MICCAI"
+  year: 2022
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-031-16449-1_20"}
+
+- title: "ModDrop++: A Dynamic Filter Network with Intra-subject Co-training for Multiple Sclerosis Lesion Segmentation with Missing Modalities"
+  authors: ["H. Liu", "Y. Fan", "H. Li", "J. Wang", "D. Hu", "C. Cui", "H. H. Lee", "H. Zhang", "I. Oguz"]
+  et_al: false
+  venue: "MICCAI"
+  year: 2022
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-031-16443-9_43"}
+
+- title: "MxIF Q-score: Biology-Informed Quality Assurance for Multiplexed Immunofluorescence Imaging"
+  authors: ["S. Bao", "J. Li", "C. Cui", "Y. Tang", "R. Deng", "L. W. Remedios", "H. H. Lee", "S. Chiron"]
+  et_al: true
+  venue: "MICCAI Workshop on Medical Optical Imaging and Virtual Microscopy Image Analysis"
+  year: 2022
+  type: workshop
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-031-16961-8_5"}
+
+- title: "Label efficient segmentation of single slice thigh CT with two-stage pseudo labels"
+  authors: ["Q. Yang", "X. Yu", "H. H. Lee", "Y. Tang", "S. Bao", "K. S. Gravenstein", "A. Z. Moore"]
+  et_al: true
+  venue: "Journal of Medical Imaging"
+  year: 2022
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/1.jmi.9.5.052405"}
+
+- title: "Workflow Integration of Research AI Tools into a Hospital Radiology Rapid Prototyping Environment"
+  authors: ["P. Kanakaraj", "K. Ramadass", "S. Bao", "M. Basford", "L. M. Jones", "H. H. Lee", "K. Xu"]
+  et_al: true
+  venue: "Journal of Digital Imaging"
+  year: 2022
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/s10278-022-00601-2"}
+
+- title: "Multi-contrast computed tomography healthy kidney atlas"
+  authors: ["H. H. Lee", "Y. Tang", "K. Xu", "S. Bao", "A. B. Fogo", "R. Harris", "M. P. de Caestecker"]
+  et_al: true
+  venue: "Computers in Biology and Medicine"
+  year: 2022
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1016/j.compbiomed.2022.105555"}
+    - {label: "arXiv", url: "https://arxiv.org/abs/2012.12432"}
+
+- title: "Pseudo-Label Guided Multi-Contrast Generalization for Non-Contrast Organ-Aware Segmentation"
+  authors: ["H. H. Lee", "Y. Tang", "R. Gao", "Q. Yang", "X. Yu", "S. Bao", "J. G. Terry", "J. J. Carr", "Y. Huo"]
+  et_al: true
+  venue: "arXiv"
+  year: 2022
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2205.05898"}
+
+# TODO(owner): the publisher record and PubMed disagree on the authors after the third, so the list
+# stops there. Please supply the full list.
+- title: "Supervised deep generation of high-resolution arterial phase computed tomography kidney substructure atlas"
+  authors: ["H. H. Lee", "Y. Tang", "S. Bao"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2022
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2608290"}
+
+- title: "Quantification of muscle, bones, and fat on single slice thigh CT"
+  authors: ["Q. Yang", "X. Yu", "H. H. Lee", "Y. Tang", "S. Bao", "K. S. Gravenstein", "A. Z. Moore"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2022
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2611664"}
+
+- title: "Inpainting missing tissue in multiplexed immunofluorescence imaging"
+  authors: ["S. Bao", "Y. Tang", "H. H. Lee", "R. Gao", "Q. Yang", "X. Yu", "S. Chiron", "L. A. Coburn"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2022
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2611827"}
+
+- title: "Accelerating 2D abdominal organ segmentation with active learning"
+  authors: ["X. Yu", "Y. Tang", "Q. Yang", "H. H. Lee", "S. Bao", "A. Z. Moore", "L. Ferrucci"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2022
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2611595"}
+
+- title: "Learning white matter subject-specific segmentation from structural MRI"
+  authors: ["Q. Yang", "C. B. Hansen", "L. Y. Cai", "F. Rheault", "H. H. Lee", "S. Bao", "B. Q. Chandio"]
+  et_al: true
+  venue: "Medical Physics"
+  year: 2022
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1002/mp.15495"}
+
+- title: "Characterizing Renal Structures with 3D Block Aggregate Transformers"
+  authors: ["X. Yu", "Y. Tang", "Y. Zhou", "R. Gao", "Q. Yang", "H. H. Lee", "T. Li", "S. Bao", "Y. Huo", "Z. Xu"]
+  et_al: true
+  venue: "arXiv"
+  year: 2022
+  type: preprint
+  links:
+    - {label: "Paper", url: "https://arxiv.org/abs/2203.02430"}
+
+# ---- 2021 ----------------------------------------------------------------------------------------
+- title: "Lung Cancer Risk Estimation with Incomplete Data: A Joint Missing Imputation Perspective"
+  authors: ["R. Gao", "Y. Tang", "K. Xu", "H. H. Lee", "S. Deppen", "K. Sandler", "P. Massion"]
+  et_al: true
+  venue: "MICCAI"
+  year: 2021
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-030-87240-3_62"}
+
+- title: "Pancreas CT Segmentation by Predictive Phenotyping"
+  authors: ["Y. Tang", "R. Gao", "H. H. Lee", "Q. Yang", "X. Yu", "Y. Zhou", "S. Bao", "Y. Huo", "J. Spraggins"]
+  et_al: true
+  venue: "MICCAI"
+  year: 2021
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-030-87193-2_3"}
+
+- title: "Random Multi-Channel Image Synthesis for Multiplexed Immunofluorescence Imaging"
+  authors: ["S. Bao", "Y. Tang", "H. H. Lee", "R. Gao", "S. Chiron", "I. Lyu", "L. A. Coburn", "K. T. Wilson"]
+  et_al: true
+  venue: "MICCAI Workshop on Computational Pathology"
+  year: 2021
+  type: workshop
+  links:
+    - {label: "Paper", url: "https://proceedings.mlr.press/v156/bao21a.html"}
+
+- title: "Rap-Net: Coarse-To-Fine Multi-Organ Segmentation With Single Random Anatomical Prior"
+  authors: ["H. H. Lee", "Y. Tang", "S. Bao", "R. G. Abramson", "Y. Huo", "B. A. Landman"]
+  et_al: false
+  venue: "ISBI"
+  year: 2021
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1109/isbi48211.2021.9433975"}
+
+- title: "High-resolution 3D abdominal segmentation with random patch network fusion"
+  authors: ["Y. Tang", "R. Gao", "H. H. Lee", "S. Han", "Y. Chen", "D. Gao", "V. Nath", "C. Bermudez"]
+  et_al: true
+  venue: "Medical Image Analysis"
+  year: 2021
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1016/j.media.2020.101894"}
+
+- title: "Construction of a multi-phase contrast computed tomography kidney atlas"
+  authors: ["H. H. Lee", "Y. Tang", "K. Xu", "S. Bao", "A. B. Fogo", "R. Harris", "M. P. de Caestecker"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2021
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2580561"}
+
+- title: "A cross-platform informatics system for the Gut Cell Atlas: integrating clinical, anatomical and histological data"
+  authors: ["S. Bao", "S. Chiron", "Y. Tang", "C. N. Heiser", "A. N. Southard-Smith", "H. H. Lee"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2021
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2581074"}
+
+- title: "Renal cortex, medulla and pelvicaliceal system segmentation on arterial phase CT images with random patch-based networks"
+  authors: ["Y. Tang", "R. Gao", "H. H. Lee", "Z. Xu", "B. V. Savoie", "S. Bao", "Y. Huo", "A. B. Fogo"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2021
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2581101"}
+
+# Published online in January 2021 (Medical Physics 48(3)); Scholar shows 2020.
+- title: "Phase identification for dynamic CT enhancements with generative adversarial network"
+  authors: ["Y. Tang", "R. Gao", "H. H. Lee", "Y. Chen", "D. Gao", "C. Bermudez", "S. Bao", "Y. Huo"]
+  et_al: true
+  venue: "Medical Physics"
+  year: 2021
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1002/mp.14706"}
+
+# ---- 2020 ----------------------------------------------------------------------------------------
+- title: "Prediction of Type II Diabetes Onset with Computed Tomography and Electronic Medical Records"
+  authors: ["Y. Tang", "R. Gao", "H. H. Lee", "Q. S. Wells", "A. Spann", "J. G. Terry", "J. J. Carr", "Y. Huo"]
+  et_al: true
+  venue: "MICCAI Workshop on Clinical Image-Based Procedures"
+  year: 2020
+  type: workshop
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1007/978-3-030-60946-7_2"}
+
+- title: "Validation and optimization of multi-organ segmentation on clinical imaging archives"
+  authors: ["O. Tang", "Y. Xu", "Y. Tang", "H. H. Lee", "Y. Chen", "D. Gao", "S. Han", "R. Gao"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2020
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2549035"}
+
+- title: "Outlier guided optimization of abdominal segmentation"
+  authors: ["Y. Xu", "O. Tang", "Y. Tang", "H. H. Lee", "Y. Chen", "D. Gao", "S. Han", "R. Gao"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2020
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2549365"}
+
+- title: "Contrast phase classification with a generative adversarial network"
+  authors: ["Y. Tang", "H. H. Lee", "Y. Xu", "O. Tang", "Y. Chen", "D. Gao", "S. Han", "R. Gao"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2020
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2549438"}
+
+- title: "Semi-supervised multi-organ segmentation through quality assurance supervision"
+  authors: ["H. H. Lee", "Y. Tang", "O. Tang", "Y. Xu", "Y. Chen", "D. Gao", "S. Han", "R. Gao"]
+  et_al: true
+  venue: "SPIE Medical Imaging"
+  year: 2020
+  type: conference
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1117/12.2549033"}
+
+# ---- 2017 ----------------------------------------------------------------------------------------
+- title: "An animal model of co-existing sarcopenia and osteoporotic fracture in senescence accelerated mouse prone 8 (SAMP8)"
+  authors: ["N. Zhang", "S. K. H. Chow", "K. S. Leung", "H. H. Lee", "W. H. Cheung"]
+  et_al: false
+  venue: "Experimental Gerontology"
+  year: 2017
+  type: journal
+  links:
+    - {label: "Paper", url: "https://doi.org/10.1016/j.exger.2017.07.008"}

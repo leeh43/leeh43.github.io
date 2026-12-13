@@ -1,0 +1,23 @@
+# Fictional fixture data. Deliberately not in date order: the build sorts it.
+- date: "2026-03"
+  text: Spoke at the [Port Aven Observatory](https://observatory.saltmarsh.example) open day about cheap gauges.
+- date: "2026-03-20"
+  text: Updated [Tide tables from scratch](blog/tide-tables-from-scratch/) with a longer record.
+- date: "2026-03-02"
+  text: New post and paper, *Tide Tables from a Single Gauge*, with code in `tide-tables`.
+- date: "2026-01-18"
+  text: A stuck float cost a week of data. Notes in [a quiet week at the gauge](blog/a-quiet-week-at-the-gauge/).
+- date: "2025-11"
+  text: The pressure sensor survived its first storm season.
+- date: "2025-09-14"
+  text: Presented a poster at the Workshop on Small Instruments, which won **best poster**.
+- date: "2025-08"
+  text: Started a visiting fellowship at the Port Aven Observatory.
+- date: "2025-08"
+  text: Put the gauge's own [project page](https://ines-marlow.example/tide-gauge/) online. Same month as the item above, so it stays below it.
+- date: "2025-06-10"
+  text: Wrote down why I [log everything twice](blog/why-i-log-everything-twice/).
+- date: "2025-02"
+  text: Released a year of raw readings as open data.
+- date: "2024-10-01"
+  text: Joined the Saltmarsh Institute as a field researcher.

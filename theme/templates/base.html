@@ -1,0 +1,82 @@
+{% import "macros.html" as m %}
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.full_title }}</title>
+<meta name="description" content="{{ page.description }}">
+<link rel="canonical" href="{{ page.canonical }}">
+{% if page.noindex %}
+<meta name="robots" content="noindex">
+{% endif %}
+<meta property="og:type" content="{{ page.og_type }}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ page.title or site.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:url" content="{{ page.canonical }}">
+{% if page.image %}
+<meta property="og:image" content="{{ page.image.url }}">
+<meta property="og:image:width" content="{{ page.image.width }}">
+<meta property="og:image:height" content="{{ page.image.height }}">
+<meta property="og:image:alt" content="{{ page.image.alt }}">
+{% endif %}
+<meta name="twitter:card" content="{{ "summary_large_image" if page.image and page.image.large else "summary" }}">
+<meta name="twitter:title" content="{{ page.title or site.title }}">
+<meta name="twitter:description" content="{{ page.description }}">
+{% if page.image %}
+<meta name="twitter:image" content="{{ page.image.url }}">
+<meta name="twitter:image:alt" content="{{ page.image.alt }}">
+{% endif %}
+{% block meta %}{% endblock %}
+<meta name="theme-color" content="#ffffff">
+<link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ url("feed.xml") }}">
+<link rel="icon" href="{{ site.favicon }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url("assets/img/apple-touch-icon.png") }}">
+{# SPEC 7.6: the main text face is preloaded. Written with url(), not asset(): a preload only
+    counts when its address is exactly the one the stylesheet asks for, and asset() adds a
+    version to it. The file name must match the first @font-face rule in site.css. #}
+<link rel="preload" href="{{ url("assets/fonts/source-sans-3-latin-wght-normal.woff2") }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset("assets/css/site.css") }}">
+{% if page.math %}
+<link rel="stylesheet" href="{{ katex.css }}" integrity="{{ katex.css_sri }}" crossorigin="anonymous">
+<script defer src="{{ katex.js }}" integrity="{{ katex.js_sri }}" crossorigin="anonymous" data-katex></script>
+{% endif %}
+<script defer src="{{ asset("assets/js/site.js") }}"></script>
+{% if json_ld %}
+<script type="application/ld+json">{{ json_ld|tojson }}</script>
+{% endif %}
+</head>
+<body class="page page--{{ page.kind }}">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="{{ url("") }}">
+      {{ m.logo(url("assets/img/logo.svg"), "brand__mark") }}
+      <span class="brand__name">{{ site.title }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      {# The two bars are drawn by CSS and turn into a cross while the menu is open. #}
+      <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list" data-nav-toggle hidden><span class="site-nav__toggle-icon" aria-hidden="true"></span>Menu</button>
+      <ul class="site-nav__list" id="site-nav-list">
+        {% for item in nav %}
+        <li><a class="site-nav__link{{ " site-nav__link--cta" if item.cta }}" href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>
+<main class="site-main" id="main" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__name">{{ person.name }}</p>
+    {% if person.email %}
+    <p class="site-footer__contact" id="contact">{{ m.email(person.email) }}</p>
+    {% endif %}
+    <p class="site-footer__feed"><a href="{{ url("feed.xml") }}">{{ m.icon("rss", 16) }}RSS feed</a></p>
+  </div>
+</footer>
+</body>
+</html>

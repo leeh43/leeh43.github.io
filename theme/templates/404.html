@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+
+{#- SPEC 6, 404. A host serves this file for any missing URL, at any depth, so the build writes
+    its links from the site's base path instead of relative to the page. -#}
+{% block content %}
+<section class="error-page">
+  <p class="page-kicker">Error 404</p>
+  <h1 class="page-title">Page not found</h1>
+  <p class="page-lede">There is nothing at this address. The page may have moved, or the link may be wrong.</p>
+  {{ m.link_row([{"label": "Home", "url": url("")}, {"label": "Blog", "url": url("blog/")}], class="error-page__links") }}
+</section>
+{% endblock %}

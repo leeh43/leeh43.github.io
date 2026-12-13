@@ -1,0 +1,64 @@
+# Fixture data for the engine's own tests (make test). Everything in tools/fixtures/ is
+# fictional: the person, the institute, the papers and every address.
+site:
+  url: https://ines-marlow.example
+  title: Ines Marlow
+  description: Field notes and papers on tides, sensors and slow measurement, by a fictional researcher who exists to test this site's engine.
+  language: en
+person:
+  name: Ines R. Marlow
+  short_name: Ines Marlow
+  monogram: IM
+  role: Field Researcher
+  org: Saltmarsh Institute
+  location: Port Aven
+  email: ines@saltmarsh.example
+  avatar: assets/avatar.png
+  pub_names: ["I. R. Marlow", "I Marlow"]
+  bio: |
+    I measure tides. Most of my work is about getting a trustworthy number out of a cheap
+    sensor that sits in salt water for a year, at the [Saltmarsh Institute](https://saltmarsh.example)
+    and on the harbour wall at Port Aven.
+
+    I write up what I learn on the [blog](blog/), starting with
+    [how to build a tide table from scratch](blog/tide-tables-from-scratch/). The code is small
+    on purpose: a `fit` and a `predict`, and "nothing else" in between. The gauge has
+    [a project page of its own](https://ines-marlow.example/tide-gauge/), a separate site that
+    shares this site's address.
+  interests: [Tidal harmonics, Low-power sensors, Open data]
+  affiliations:
+    - name: Saltmarsh Institute
+      detail: Field Researcher
+      url: https://saltmarsh.example
+    - name: Port Aven Observatory
+      detail: Visiting fellow
+  links:
+    - {label: Google Scholar, icon: scholar, url: "https://scholar.saltmarsh.example/ines"}
+    - {label: GitHub, icon: github, url: "https://code.saltmarsh.example/ines"}
+    - {label: LinkedIn, icon: linkedin, url: "https://network.saltmarsh.example/in/ines"}
+    - {label: X, icon: x, url: "https://short.saltmarsh.example/ines"}
+    - {label: Email, icon: email, url: email}
+    - {label: CV, icon: cv, url: cv/}
+    - {label: RSS, icon: rss, url: feed.xml}
+    - {label: Lab page, icon: link, url: "https://saltmarsh.example/lab"}
+home:
+  # Not the order of the dates and not the posts marked featured: the list decides.
+  featured: [calibrating-with-a-bucket, tide-tables-from-scratch, reading-a-wet-staff]
+  posts_featured: 3
+  posts_listed: 6
+  publications: 6
+  news: 8
+  callout:
+    title: Field season
+    body: |
+      The spring campaign at Port Aven runs from March to May. Visitors are welcome at low
+      water: bring boots.
+    links:
+      - {label: Read the plan, url: blog/tide-tables-from-scratch/}
+      - {label: Observatory, url: "https://observatory.saltmarsh.example"}
+nav:
+  - {label: Home, href: ""}
+  - {label: Blog, href: "blog/"}
+  - {label: Publications, href: "publications/"}
+  - {label: News, href: "news/"}
+  - {label: CV, href: "cv/", cta: true}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+
+{#- SPEC 6, News: the full list, newest first. -#}
+{% block content %}
+{{ m.page_header(page) }}
+{% if news %}
+<ul class="news-list">
+  {% for item in news %}
+  {{ m.news_item(item) }}
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No news yet.</p>
+{% endif %}
+{% endblock %}

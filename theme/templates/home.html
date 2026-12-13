@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+
+{#- SPEC 6, Home. A section with nothing in it is left out, heading included.
+
+    The hero has four parts in reading order: the name, the portrait column (portrait and
+    profile links), the bio, and the quiet facts (affiliations, interests). On a wide screen
+    CSS grid puts the portrait column on the left, beside the other three. On a narrow screen
+    the parts simply follow each other, and only the portrait, which cannot take focus, is
+    moved above the name. Keep that order: the focus order then matches what is seen at every
+    width. -#}
+{% block content %}
+<section class="hero">
+  <div class="hero__intro">
+    <h1 class="hero__name">{{ person.name }}</h1>
+    <p class="hero__role">{{ person.role }}, {{ person.org }}</p>
+    {% if person.location %}
+    <p class="hero__location">{{ person.location }}</p>
+    {% endif %}
+  </div>
+  <div class="hero__aside">
+    <div class="hero__portrait">{{ m.portrait(person, "Portrait of " ~ person.short_name) }}</div>
+    {% if person.links %}
+    <div class="hero__links">
+      {{ m.profile_links(person) }}
+    </div>
+    {% endif %}
+  </div>
+  <div class="hero__bio prose">
+{{ person.bio_html }}
+  </div>
+  <div class="hero__facts">
+    <div class="hero__fact">
+      <p class="hero__label" id="affiliations-label">Affiliations</p>
+      <ul class="affiliations" aria-labelledby="affiliations-label">
+        {% for item in person.affiliations %}
+        <li class="affiliation">
+          {% if item.url %}
+          <a class="affiliation__name" href="{{ item.url }}">{{ item.name }}</a>
+          {% else %}
+          <span class="affiliation__name">{{ item.name }}</span>
+          {% endif %}
+          <span class="affiliation__detail">{{ item.detail }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if person.interests %}
+    <div class="hero__fact">
+      <p class="hero__label" id="interests-label">Interests</p>
+      <ul class="interests" aria-labelledby="interests-label">
+        {% for interest in person.interests %}
+        <li>{{ interest }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if home.cards or home.rows %}
+<section class="section home-blog" aria-labelledby="home-blog-title">
+  <div class="section__header">
+    <h2 class="section__title" id="home-blog-title">Blog</h2>
+    <a class="section__more" href="{{ url("blog/") }}">All<span class="section__more-noun"> posts</span></a>
+  </div>
+  {% if home.cards %}
+  <ul class="post-cards">
+    {% for post in home.cards %}
+    <li>
+      {{ m.post_card(post, lead=loop.first) }}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if home.rows %}
+  <ul class="post-rows">
+    {% for post in home.rows %}
+    {{ m.post_row(post) }}
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if home.selected %}
+<section class="section home-publications" aria-labelledby="home-publications-title">
+  <div class="section__header">
+    <h2 class="section__title" id="home-publications-title">Selected publications</h2>
+    <a class="section__more" href="{{ url("publications/") }}">All<span class="section__more-noun"> publications</span></a>
+  </div>
+  <ul class="pub-list">
+    {% for pub in home.selected %}
+    {{ m.pub_item(pub, summary=true) }}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if home.latest_news or home.callout %}
+<div class="home-news{{ " home-news--with-callout" if home.latest_news and home.callout }}">
+  {% if home.latest_news %}
+  <section class="section" aria-labelledby="home-news-title">
+    <div class="section__header">
+      <h2 class="section__title" id="home-news-title">News</h2>
+      <a class="section__more" href="{{ url("news/") }}">All<span class="section__more-noun"> news</span></a>
+    </div>
+    <ul class="news-list">
+      {% for item in home.latest_news %}
+      {{ m.news_item(item) }}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+  {% if home.callout %}
+  <aside class="callout" aria-labelledby="home-callout-title">
+    <h2 class="callout__title" id="home-callout-title">{{ home.callout.title }}</h2>
+    <div class="callout__body prose">
+{{ home.callout.body_html }}
+    </div>
+    {% if home.callout.links %}
+    {{ m.link_row(home.callout.links, class="callout__links") }}
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+
+{#- SPEC 6, Blog index: every post, newest first. "Read" leads each link row. -#}
+{% block content %}
+{{ m.page_header(page) }}
+{% if posts %}
+<ul class="post-list">
+  {% for post in posts %}
+  <li>
+    <article class="post-entry">
+      <p class="post-entry__meta">
+        {{ m.date(post.date, "post-entry__date") }}
+        {% if post.draft %}
+        <span class="draft-flag">Draft</span>
+        {% endif %}
+      </p>
+      <h2 class="post-entry__title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+      <p class="post-entry__description">{{ post.description }}</p>
+      {{ m.link_row([{"label": "Read", "url": post.url}] + post.links, post.title, "post-entry__links") }}
+      {% if post.tags %}
+      {{ m.tag_list(post.tags) }}
+      {% endif %}
+    </article>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No posts yet.</p>
+{% endif %}
+{% endblock %}

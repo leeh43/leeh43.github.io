@@ -1,0 +1,62 @@
+# Fictional fixture data. Covers every type, a truncated author list, a missing optional
+# field in most entries, an alternative name form and a very long title.
+- title: Tide Tables from a Single Gauge
+  authors: ["I. R. Marlow", "T. Okafor"]
+  et_al: false
+  venue: Journal of Coastal Instruments
+  year: 2026
+  type: journal
+  note: Editor's pick
+  selected: true
+  summary: A month of readings from one gauge is enough to predict high water to within a few minutes.
+  links:
+    - {label: Paper, url: "https://papers.saltmarsh.example/tide-tables"}
+    - {label: Code, url: "https://code.saltmarsh.example/ines/tide-tables"}
+    - {label: Project, url: "https://ines-marlow.example/tide-gauge/"}
+    - {label: DOI, url: "https://doi.saltmarsh.example/10.5555/s40123-026-04501-8"}
+    - {label: Post, url: blog/tide-tables-from-scratch/}
+- title: "A Field Comparison of Wooden Staffs, Float Gauges, Bubblers and Low-Cost Pressure Sensors for Sub-Centimetre Water-Level Measurement over Four Storm Seasons on an Exposed Harbour Wall"
+  authors: ["T. Okafor", "L. Brandt", "I. R. Marlow*", "S. Ito"]
+  et_al: true
+  venue: Conference on Environmental Sensing
+  year: 2026
+  type: conference
+  note: Oral
+  selected: true
+  summary: Pressure sensors drift, but they drift *slowly*, and a monthly check against the staff removes most of it.
+  links:
+    - {label: Paper, url: "https://papers.saltmarsh.example/field-comparison"}
+- title: Logging Everything Twice
+  authors: ["I Marlow"]
+  venue: Workshop on Small Instruments
+  year: 2025
+  type: workshop
+  note: Best poster
+  selected: true
+  links:
+    - {label: Poster, url: "https://papers.saltmarsh.example/twice-poster"}
+- title: Drift Correction Without a Reference Gauge
+  authors: ["I. R. Marlow", "S. Ito"]
+  venue: Preprint
+  year: 2025
+  type: preprint
+  summary: Two sensors that drift differently can correct each other.
+  selected: true
+- title: Bucket Calibration for Pressure Sensors
+  authors: ["L. Brandt", "I. R. Marlow"]
+  venue: Journal of Coastal Instruments
+  year: 2025
+  type: journal
+- title: An Open Record of Port Aven Water Levels
+  authors: ["I. R. Marlow", "T. Okafor", "L. Brandt"]
+  venue: Conference on Environmental Sensing
+  year: 2024
+  type: conference
+  links:
+    - {label: Data, url: "https://data.saltmarsh.example/port-aven"}
+- title: Cheap Sensors in Salt Water
+  authors: ["I. R. Marlow"]
+  venue: Harbour University
+  year: 2022
+  type: thesis
+  note: Ph.D. thesis

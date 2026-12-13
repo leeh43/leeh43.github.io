@@ -1,0 +1,1213 @@
+/*
+  The site's one stylesheet (SPEC 7.6). The design language is written down in docs/DESIGN.md:
+  read it before changing anything here, and keep the two in step.
+
+  Order: fonts, tokens, base, site frame (header, navigation, footer), shared pieces, home,
+  list pages (blog index, publications, CV), post, rendered Markdown, 404, motion and print.
+
+  Breakpoints, in rem so that they follow the reader's font size:
+    40rem   the navigation becomes a row; cards and facts go two across
+    48rem   two columns: the hero, and the date column of every list
+    64rem   the wide layout: the shelf of cards, the two-column rows, the contents rail
+*/
+
+/* ---- Fonts ------------------------------------------------------------------------------
+   Source Sans 3 and Source Code Pro: variable, latin subset, self-hosted, licences beside the
+   files. The first rule is the face that base.html preloads.
+
+   The fallback faces are local Arial (and its metric twins) scaled to the width, x-height and
+   line box of Source Sans 3, so text does not move when the web font arrives. The numbers
+   were measured in Chrome against the files in ../fonts/; docs/DESIGN.md says how. */
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Code Pro";
+  src: url("../fonts/source-code-pro-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3 Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
+  font-weight: 200 500;
+  font-style: normal;
+  size-adjust: 93.9%;
+  ascent-override: 109.1%;
+  descent-override: 42.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Source Sans 3 Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  font-weight: 501 900;
+  font-style: normal;
+  size-adjust: 89.6%;
+  ascent-override: 114.3%;
+  descent-override: 44.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Source Sans 3 Fallback";
+  src: local("Arial Italic"), local("Arial-ItalicMT"), local("Liberation Sans Italic"), local("Arimo Italic");
+  font-weight: 200 500;
+  font-style: italic;
+  size-adjust: 91.9%;
+  ascent-override: 111.4%;
+  descent-override: 43.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Source Sans 3 Fallback Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 93.2%;
+  ascent-override: 109.9%;
+  descent-override: 42.9%;
+  line-gap-override: 0%;
+}
+
+/* ---- Tokens ----------------------------------------------------------------------------- */
+
+:root {
+  /* Colour. Light theme only. Every text colour is at least 4.5:1 on --paper, --surface and
+     --accent-soft; the ratios are in docs/DESIGN.md. */
+  --paper: #ffffff;
+  --ink: #161c1a;            /* text */
+  --ink-soft: #48524f;       /* secondary text */
+  --ink-muted: #5d6865;      /* dates, captions, labels */
+  --line: #e1e6e4;           /* hairlines */
+  --line-strong: #c4ccc9;    /* borders of controls */
+  --surface: #f2f5f4;        /* panels: code, typographic covers, image mats */
+  --accent: #0c6b58;         /* the one accent: links, the active state, the pill, focus */
+  --accent-strong: #084c3f;  /* the accent under the pointer */
+  --accent-soft: #e3f0ec;    /* tint behind a hovered control and a note tag */
+  --accent-line: #55978a;    /* underline of a link at rest, 3:1 on --paper */
+  --code-string: #8a3d16;    /* strings and numbers in code, the only other hue */
+
+  /* Type */
+  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", "Source Sans 3 Fallback Roboto", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-mono: "Source Code Pro", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  --fs-xs: 0.8125rem;                                        /* 13: monogram marks, flags, tooltips */
+  --fs-mono: 0.875rem;                                       /* 14: dates and small data, mono */
+  --fs-sm: 0.9375rem;                                        /* 15: labels, captions, fine print */
+  --fs-md: 1.0625rem;                                        /* 17: secondary text, navigation */
+  --fs-base: clamp(1.125rem, 1.07rem + 0.24vw, 1.1875rem);   /* 18 to 19: body */
+  --fs-lg: clamp(1.25rem, 1.19rem + 0.26vw, 1.375rem);       /* 20 to 22: ledes, h3, entry titles */
+  --fs-xl: clamp(1.5rem, 1.35rem + 0.65vw, 1.75rem);         /* 24 to 28: h2, the lead card */
+  --fs-2xl: clamp(2.125rem, 1.55rem + 2.4vw, 3rem);          /* 34 to 48: h1 */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.1;           /* h1, titles on covers */
+  --lh-heading: 1.25;        /* h2, h3, card titles */
+  --lh-snug: 1.4;            /* titles at body size, secondary text, lists */
+  --lh-normal: 1.55;         /* body */
+  --lh-prose: 1.65;          /* a post */
+  --track-tight: -0.02em;    /* h1 */
+  --track-snug: -0.01em;     /* h2, mono */
+
+  /* Space: one scale, used for every margin, padding and gap. */
+  --sp-0: 0.125rem;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --section-gap: clamp(3.5rem, 2.4rem + 5vw, 6.5rem);        /* between the sections of a page */
+
+  /* Layout */
+  --page: 68rem;                                             /* widest content */
+  --gutter: clamp(1.25rem, 0.5rem + 3.2vw, 2.5rem);          /* page side padding */
+  --measure: 35rem;                                          /* prose at body size: about 70 characters */
+  --measure-sm: 32rem;                                       /* the same count for secondary text */
+  --measure-wide: 44rem;                                     /* lists that are scanned, not read */
+  --rail: 15rem;                                             /* portrait column, contents rail */
+  --rail-gap: clamp(2.5rem, 6vw, 5rem);                      /* between a rail and the text beside it */
+  --date-col: 8rem;                                          /* the date column of every list */
+  --page-top: clamp(2.5rem, 1.6rem + 3.8vw, 4.5rem);         /* between the header and the page */
+  --header-h: 4rem;
+  --control: 2.75rem;                                        /* 44 px: the smallest touch target */
+  --control-sm: 2.25rem;                                     /* 36 px: a control beside text, pointer use */
+  --stroke: 0.09375rem;                                      /* 1.5 px: drawn chevrons and menu bars */
+  --radius-sm: 0.25rem;
+  --radius: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-pill: 999px;
+
+  color-scheme: light;
+}
+
+/* ---- Base ------------------------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--sp-6);
+}
+
+/* The body is a column as tall as the window, so the footer of a short page (the 404 page)
+   sits at the bottom of the screen and not in the middle of it. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  font-variant-numeric: proportional-nums;
+  line-height: var(--lh-normal);
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+/* Text that is read: no single word alone on a last line. Headings are balanced instead. */
+p, li, dd, figcaption { text-wrap: pretty; }
+p, ul, ol, dl, dd, figure, blockquote, pre, table { margin: 0; }
+strong, b { font-weight: var(--fw-semibold); }
+img, svg { max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+/* Links in running text: accent, always underlined. Components that are not running text
+   (navigation, titles, link rows) set their own colours below. */
+a {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--accent-strong);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+main:focus { outline: none; }
+
+/* Dates and small data are set in the mono face. */
+time, .tag, .pub-year__title, .year-nav, .page-kicker, .cv-entry__dates {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: normal;
+  letter-spacing: var(--track-snug);
+}
+time { white-space: nowrap; }
+
+.icon { flex: none; }
+
+.skip-link {
+  position: absolute;
+  left: var(--sp-3);
+  top: -5rem;
+  z-index: 20;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+.skip-link:hover { color: var(--paper); }
+.skip-link:focus { top: var(--sp-3); outline-offset: 2px; }
+
+/* ---- Site frame ------------------------------------------------------------------------- */
+
+.site-header__inner, .site-main, .site-footer__inner {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.site-header { border-bottom: 1px solid var(--line); }
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--sp-5);
+  min-height: var(--header-h);
+}
+
+/* The brand: the mark, then the site title. The mark is a Moebius strip: a picture
+   (img/logo.svg) that site.js swaps for a canvas and turns when the pointer comes near. It
+   also signs the typographic covers. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--control);
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  text-decoration: none;
+}
+.brand:hover { color: var(--ink); }
+.brand__mark { flex: none; width: auto; height: 2.125rem; margin-block: -0.25rem; }
+
+.site-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--header-h);
+  padding-inline: var(--sp-3);
+  color: var(--ink-soft);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+.site-nav__link:hover { color: var(--ink); }
+.site-nav__link:focus-visible { outline-offset: calc(-1 * var(--sp-2)); }
+/* The active item: ink text and an accent bar that sits on the header's hairline. */
+.site-nav__link[aria-current] { color: var(--ink); }
+.site-nav__link[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--sp-3) -1px;
+  height: 2px;
+  background: var(--accent);
+}
+/* The one pill (the nav item with cta: true). Outlined at rest, filled when it is the
+   current page. */
+.site-nav__link--cta {
+  min-height: var(--control-sm);
+  margin-left: var(--sp-3);
+  padding-inline: var(--sp-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+}
+.site-nav__link--cta:hover { background: var(--accent-soft); color: var(--accent-strong); }
+.site-nav__link--cta:focus-visible { outline-offset: 3px; border-radius: var(--radius-pill); }
+.site-nav__link--cta[aria-current], .site-nav__link--cta[aria-current]:hover { background: var(--accent); color: var(--paper); }
+.site-nav__link--cta[aria-current]::after { content: none; }
+
+.site-nav__toggle { display: none; }
+
+@media (max-width: 39.9375rem) {
+  /* Mobile navigation: a Menu button that opens the list below the bar. Every target is at
+     least 44 px tall. Without JavaScript the button stays hidden and the list is simply open. */
+  :root { --header-h: 3.5rem; }
+  .site-nav { display: contents; }
+  /* The bar's height is carried by its first row, as margin around the brand and the button,
+     not by the container. So the row stays where it is when the list wraps under it (menu
+     open, or no JavaScript), and a focus ring has room above it. */
+  .brand, .site-nav__toggle { margin-block: calc((var(--header-h) - var(--control)) / 2); }
+  .site-nav__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: var(--control);
+    min-height: var(--control);
+    margin-right: calc(-1 * var(--sp-3));
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+  }
+  .site-nav__toggle:hover { background: var(--surface); }
+  /* Two bars that cross while the menu is open. */
+  .site-nav__toggle-icon { position: relative; width: 1.125rem; height: 0.75rem; }
+  .site-nav__toggle-icon::before, .site-nav__toggle-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--stroke);
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .site-nav__toggle-icon::before { top: 0.125rem; }
+  .site-nav__toggle-icon::after { top: 0.5rem; }
+  .site-nav__toggle[aria-expanded="true"] .site-nav__toggle-icon::before { top: 0.3125rem; transform: rotate(45deg); }
+  .site-nav__toggle[aria-expanded="true"] .site-nav__toggle-icon::after { top: 0.3125rem; transform: rotate(-45deg); }
+
+  .site-nav__list {
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-block: var(--sp-2) var(--sp-5);
+    border-top: 1px solid var(--line);
+  }
+  .site-nav__link { min-height: 3rem; padding-inline: 0; font-size: var(--fs-base); }
+  .site-nav__link:focus-visible { outline-offset: 0; }
+  /* The active item: semibold, with the accent bar at the edge of the screen. */
+  .site-nav__link[aria-current] { font-weight: var(--fw-semibold); }
+  .site-nav__link[aria-current]::after {
+    inset: var(--sp-3) auto var(--sp-3) calc(-1 * var(--gutter));
+    width: 3px;
+    height: auto;
+  }
+  .site-nav__link--cta {
+    display: inline-flex;
+    min-height: var(--control);
+    margin: var(--sp-3) 0 0;
+    padding-inline: var(--sp-5);
+    font-size: var(--fs-md);
+  }
+  .site-nav__link--cta[aria-current] { font-weight: var(--fw-medium); }
+  .js .site-nav__toggle[aria-expanded="false"] + .site-nav__list { display: none; }
+}
+
+/* On a phone the menu is open until site.js has run and closed it. Hold the list out of the flow
+   for that moment, so the page does not jump when the first frame is painted before the script.
+   If the script never arrives the list comes back after 3 s. With scripting off the rule does
+   not apply and the list is simply open. */
+@media (scripting: enabled) and (max-width: 39.9375rem) {
+  html:not(.js) .site-nav__list { position: absolute; visibility: hidden; animation: nav-without-script 0s 3s forwards; }
+}
+@keyframes nav-without-script { to { position: static; visibility: visible; } }
+
+.site-main {
+  flex: 1 0 auto;
+  padding-top: var(--page-top);
+  padding-bottom: var(--section-gap);
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+}
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding-block: var(--sp-6) var(--sp-7);
+}
+.site-footer__name { color: var(--ink); font-weight: var(--fw-semibold); }
+.site-footer a { display: inline-block; padding-block: var(--sp-1); color: inherit; }
+.site-footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.site-footer .site-footer__feed a { display: inline-flex; align-items: center; gap: var(--sp-2); }
+@media (min-width: 40rem) {
+  .site-footer__inner { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--sp-6); }
+  .site-footer__name { margin-right: auto; }
+}
+
+/* ---- Shared pieces ---------------------------------------------------------------------- */
+
+.section, .home-news { margin-top: var(--section-gap); }
+.home-news > .section { margin-top: 0; }
+.section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-5);
+  margin-bottom: var(--sp-5);
+}
+.section__title, .cv-section__title, .citation__title, .prose h2 { font-size: var(--fs-xl); letter-spacing: var(--track-snug); }
+
+/* A link that leads on: "All posts", a callout link. The chevron is drawn, not a glyph. */
+.section__more, .callout__links a, .error-page__links a {
+  color: var(--accent);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.section__more::after, .callout__links a::after, .error-page__links a::after {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.4em;
+  border: solid currentColor;
+  border-width: var(--stroke) var(--stroke) 0 0;
+  transform: translateY(-0.12em) rotate(45deg);
+}
+.section__more:hover, .callout__links a:hover, .error-page__links a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 39.9375rem) {
+  /* On a phone the link reads "All": the heading beside it says of what, so every header
+     stays on one line. The noun is clipped from sight and stays in the accessible name. The
+     padding only enlarges the target; the equal negative margin keeps the layout as it was. */
+  .section__more { margin: calc(-1 * var(--sp-2)); padding: var(--sp-2); }
+  .section__more-noun {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.page-header { margin-bottom: var(--sp-7); }
+.page-title, .hero__name, .post__title {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-tight);
+}
+.page-lede {
+  max-width: var(--measure);
+  margin-top: var(--sp-3);
+  color: var(--ink-soft);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+}
+.page-actions { margin-top: var(--sp-5); }
+.empty { color: var(--ink-muted); }
+
+.link-row, .tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.link-row { gap: var(--sp-1) var(--sp-4); font-size: var(--fs-md); }
+.link-row a { font-weight: var(--fw-medium); text-decoration: none; }
+.link-row a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+/* Tags are plain labels: a quiet, comma-separated line in the mono face, like the interests. */
+.tag-list { row-gap: var(--sp-1); }
+.tag { color: var(--ink-muted); }
+.tag:not(:last-child)::after, .interests li:not(:last-child)::after { content: ",\00a0"; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0 var(--sp-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+.button:hover { background: var(--accent-soft); color: var(--accent-strong); }
+
+.draft-flag {
+  padding: 0 var(--sp-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+/* The portrait. With no photo the monogram is set on an ink tile of the same size, shape and
+   corner, so a square photo dropped in later needs no layout change. */
+.avatar {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  object-fit: cover;
+}
+.avatar--monogram {
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+}
+
+/* ---- Home: hero ------------------------------------------------------------------------- */
+
+.hero { display: grid; gap: var(--sp-5); }
+.hero__aside { display: contents; }
+/* The letters of the monogram are two fifths of the tile, whatever its size. */
+.hero__portrait { --tile: 5.5rem; order: -1; width: var(--tile); }
+.hero__portrait .avatar--monogram { font-size: calc(0.4 * var(--tile)); letter-spacing: var(--track-tight); }
+.hero__role {
+  margin-top: var(--sp-3);
+  color: var(--ink-soft);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-heading);
+  text-wrap: balance;
+}
+.hero__location { margin-top: var(--sp-1); color: var(--ink-muted); font-size: var(--fs-md); }
+.hero__bio { max-width: var(--measure); }
+
+/* Profile links. A link is an icon and its label, so it names itself wherever nothing can
+   hover: on a phone, and on a touch screen of any size. */
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.profile-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-heading);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.profile-link:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
+@media (min-width: 48rem) and (hover: hover) {
+  /* Under the portrait, where a pointer can hover: icons only. Five span the portrait exactly,
+     a sixth starts a second row. The label is still the accessible name; it is clipped from
+     sight and shown as a tooltip on hover and on keyboard focus. */
+  .profile-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .profile-link { justify-content: center; min-height: 0; aspect-ratio: 1; padding: 0; }
+  .profile-link__label {
+    position: absolute;
+    top: calc(100% + var(--sp-2));
+    left: 50%;
+    z-index: 5;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .profile-link:hover .profile-link__label, .profile-link:focus-visible .profile-link__label {
+    width: auto;
+    height: auto;
+    padding: var(--sp-1) var(--sp-2);
+    overflow: visible;
+    clip-path: none;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--fs-xs);
+    transform: translateX(-50%);
+  }
+}
+
+/* Affiliations and interests: quiet facts. On a narrow screen they follow the bio, side by
+   side when there is room; on a wide one they sit in the portrait column, under the links. */
+.hero__facts {
+  display: grid;
+  gap: var(--sp-5) var(--sp-6);
+  max-width: var(--measure);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+.hero__label, .toc__title, .post-nav__label, .cv-fact dt {
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+}
+.hero__label { margin-bottom: var(--sp-2); }
+.affiliations { display: grid; gap: var(--sp-3); list-style: none; margin: 0; padding: 0; }
+/* The padding makes a name 24 px tall, the least for a link that stands alone, and sets the
+   detail a little apart. A linked name keeps the ink of its neighbours and is told apart by
+   the underline that every link has at rest; its focus ring sits close, clear of the detail. */
+.affiliation__name { display: block; padding-block: var(--sp-0); color: var(--ink); font-size: var(--fs-md); font-weight: var(--fw-semibold); line-height: var(--lh-heading); }
+a.affiliation__name { width: fit-content; }
+a.affiliation__name:focus-visible { outline-offset: 1px; }
+.affiliation__detail { display: block; color: var(--ink-muted); font-size: var(--fs-sm); line-height: var(--lh-snug); }
+.interests { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; color: var(--ink-soft); font-size: var(--fs-md); }
+
+@media (min-width: 40rem) {
+  .hero__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 48rem) {
+  /* Two columns. Left, the rail: portrait and profile links, then the facts. Right: the name,
+     then the bio. The four parts keep their order in the source and are placed by row: the
+     first part of the rail takes rows 1 and 2, so the facts in row 3 start right under it,
+     while the bio starts under the name in row 1 and runs through rows 2 and 3. */
+  .hero {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0 var(--rail-gap);
+  }
+  .hero__aside { display: block; grid-column: 1; grid-row: 1 / span 2; }
+  .hero__facts { grid-column: 1; grid-row: 3; align-self: start; grid-template-columns: minmax(0, 1fr); margin-top: var(--sp-5); }
+  .hero__intro { grid-column: 2; grid-row: 1; }
+  .hero__bio { grid-column: 2; grid-row: 2 / span 2; margin-top: var(--sp-6); }
+  .hero__portrait { --tile: var(--rail); }
+  /* Lifts the name so that the top of its capitals meets the top of the portrait. */
+  .hero__name { margin-top: -0.2em; }
+  .hero__links { margin-top: var(--sp-4); }
+}
+
+/* ---- Home: blog cards and rows ---------------------------------------------------------- */
+
+.home-blog { container-type: inline-size; }
+.post-cards { display: grid; gap: var(--sp-7) var(--sp-6); list-style: none; margin: 0; padding: 0; }
+.post-cards > li { min-width: 0; }
+/* A card is a column: cover, date, title, description. The body wrapper dissolves so that
+   its three parts are rows of the card's own grid. */
+.post-card {
+  --cover-pad: var(--sp-5);    /* inside a typographic cover: the same on every card, so marks and titles line up */
+  --cover-mark: 1.75rem;       /* the height of the mark that signs it */
+  --cover-min: 9rem;           /* its least height */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.post-card__body { display: contents; }
+.post-card__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  object-fit: cover;
+}
+.post-card__date { margin-top: var(--sp-4); color: var(--ink-muted); }
+.post-card__title { margin-top: var(--sp-1); font-size: var(--fs-lg); }
+.post-card__title a {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+/* The whole card is the link's target. */
+.post-card__title a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.post-card:hover .post-card__title a { color: var(--accent-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+/* Focus rings the whole card. Where :has() is missing the ring stays on the title link. */
+@supports selector(:has(a)) {
+  .post-card__title a:focus-visible { outline: none; }
+  .post-card:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: var(--sp-2); border-radius: var(--radius-lg); }
+}
+.post-card__description { max-width: var(--measure-sm); margin-top: var(--sp-2); color: var(--ink-soft); font-size: var(--fs-md); }
+/* The lead card is larger by its title, its description and its cover, never by more than an
+   h2: the name and the section title outrank it at every width. */
+.post-card--lead { --cover-min: 11rem; }
+.post-card--lead .post-card__title { font-size: var(--fs-xl); letter-spacing: var(--track-snug); }
+.post-card--lead .post-card__description { max-width: var(--measure); font-size: var(--fs-base); }
+
+/* A typographic cover: a post without a cover image gets a title card. The panel is the
+   cover element, signed with the site's mark; the title laid over it is the card's real
+   heading, so it is read once. The panel
+   is sized to its text: as tall as the title needs, and at least --cover-min. */
+.post-card__cover--type { grid-area: 1 / 1; position: relative; height: 100%; aspect-ratio: auto; }
+.post-card__cover--type::after {
+  content: "";
+  position: absolute;
+  top: var(--cover-pad);
+  left: var(--cover-pad);
+  width: calc(var(--cover-mark) * 31.6 / 26.2);
+  height: var(--cover-mark);
+  background: url("../img/logo.svg") center / contain no-repeat;
+}
+.post-card__cover--type + .post-card__body > .post-card__title {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--cover-min);
+  margin: 0;
+  /* The top padding keeps a long title clear of the monogram. */
+  padding: calc(2 * var(--cover-pad) + var(--cover-mark)) var(--cover-pad) var(--cover-pad);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-snug);
+}
+.post-card:hover .post-card__cover--type { background: var(--accent-soft); }
+
+@media (min-width: 40rem) {
+  .post-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-cards > li:first-child { grid-column: 1 / -1; }
+  /* Two up under the lead card. Beside a cover image a typographic cover takes the image's
+     shape, so that the dates of a row line up; with no image among the cards it keeps to
+     its text. */
+  .post-card:not(.post-card--lead) .post-card__cover--type + .post-card__body > .post-card__title { aspect-ratio: 16 / 9; }
+  .post-cards:not(:has(img.post-card__cover)) .post-card__cover--type + .post-card__body > .post-card__title { aspect-ratio: auto; }
+}
+/* One shelf, once the section can hold four columns as wide as the rail (4 x 15rem and three
+   gaps): the lead card takes half of it, the others a quarter each, and every cover is one
+   height. With a cover image on the shelf that is the height of the lead card's 16 to 9 cover
+   (100cqw is the width of the section). With typographic covers only it is a height that fits
+   their titles, so the panels are not mostly empty. Below this width the quarter columns
+   would be too narrow to read, and the cards stay two up. */
+@container (min-width: 66rem) {
+  .post-cards { --shelf: calc((100cqw - var(--sp-6)) * 9 / 32); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .post-cards:not(:has(img.post-card__cover)) { --shelf: 12rem; }
+  .post-cards > li:first-child { grid-column: span 2; }
+  .post-card { --cover-min: var(--shelf); }
+  .post-card__cover { height: var(--shelf); }
+  .post-card__cover--type { height: 100%; }
+  .post-cards .post-card:not(.post-card--lead) .post-card__cover--type + .post-card__body > .post-card__title { aspect-ratio: auto; font-size: var(--fs-base); line-height: var(--lh-heading); }
+  /* A cover image in a quarter slot is shown whole, matted on the panel, not cropped. */
+  .post-card:not(.post-card--lead) img.post-card__cover { padding: var(--sp-4); object-fit: contain; }
+
+  /* Three cards with a cover image among them: a figure cannot be read in a quarter slot, so
+     the lead card takes two thirds and the other two stack beside it. Every cover is 16 to 9
+     and whole. The side cards show date and title only, so the two columns end near each other. */
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    column-gap: var(--sp-7);
+    row-gap: var(--sp-6);
+    align-items: start;
+  }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) > li:first-child { grid-column: 1; grid-row: 1 / span 2; }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) > li:not(:first-child) { grid-column: 2; }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) .post-card { --cover-min: 0px; }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) .post-card__cover { height: auto; }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) .post-card:not(.post-card--lead) img.post-card__cover { padding: 0; object-fit: cover; }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) .post-card:not(.post-card--lead) .post-card__description { display: none; }
+  .post-cards:has(img.post-card__cover):has(> li:nth-child(3):last-child) .post-card:not(.post-card--lead) .post-card__cover--type + .post-card__body > .post-card__title {
+    aspect-ratio: 16 / 9;
+    font-size: var(--fs-lg);
+    line-height: var(--lh-tight);
+  }
+}
+
+/* The dated list under the cards, and the news: a date column in mono, then the text. */
+.post-rows { list-style: none; margin: var(--sp-7) 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+.post-row {
+  display: grid;
+  gap: var(--sp-0) var(--sp-5);
+  align-items: baseline;
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+.post-row__date, .news-item__date { color: var(--ink-muted); }
+.post-row__title { color: var(--ink); font-weight: var(--fw-semibold); line-height: var(--lh-snug); text-decoration: none; }
+.post-row__title:hover { color: var(--accent-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+
+/* ---- Publications (home and the publications page) -------------------------------------- */
+
+.pub-list { list-style: none; margin: 0; padding: 0; }
+/* An entry is three lines: title, authors, then venue, year, note and links on one line. */
+.pub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-5);
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+.pub:first-child { padding-top: 0; border-top: 0; }
+.pub__title, .pub__authors, .pub__summary { flex: 0 0 100%; }
+.pub__title { font-style: normal; font-weight: var(--fw-semibold); line-height: var(--lh-snug); }
+.pub__authors { color: var(--ink-soft); font-size: var(--fs-md); line-height: var(--lh-snug); }
+/* The owner in an author list: ink and semibold among soft names. */
+.pub__me { color: var(--ink); font-weight: var(--fw-semibold); white-space: nowrap; }
+.pub__meta { color: var(--ink); font-size: var(--fs-md); line-height: var(--lh-snug); }
+.pub__venue { font-style: italic; }
+.pub__note {
+  margin-left: var(--sp-1);
+  padding: var(--sp-0) var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.pub__summary { max-width: var(--measure-sm); margin-top: var(--sp-1); color: var(--ink-soft); font-size: var(--fs-md); }
+
+/* Selected publications on the home page get more room: a larger title, wider spacing, and
+   on a wide screen the one-sentence summary in a column of its own. */
+.home-publications .pub { padding-block: var(--sp-5); }
+.home-publications .pub:first-child { padding-top: 0; }
+.home-publications .pub__title { font-size: var(--fs-lg); line-height: var(--lh-heading); }
+.home-publications .pub__meta, .home-publications .pub__links { flex: 0 0 100%; }
+.home-publications .pub__links { margin-top: var(--sp-1); }
+@media (min-width: 64rem) {
+  .home-publications .pub {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: repeat(3, auto) 1fr;
+    gap: var(--sp-1) var(--sp-6);
+    align-items: start;
+  }
+  .home-publications .pub > * { grid-column: 1; }
+  .home-publications .pub__summary { grid-column: 2; grid-row: 1 / -1; margin-top: var(--sp-1); }
+}
+
+/* ---- News and the callout --------------------------------------------------------------- */
+
+.news-list { list-style: none; margin: 0; padding: 0; }
+.news-item { display: grid; gap: 0 var(--sp-5); align-items: baseline; padding-block: var(--sp-3); }
+.news-item:first-child { padding-top: 0; }
+.news-item__text { max-width: var(--measure); }
+
+/* The callout is a margin note: an accent rule, no box. */
+.callout { margin-top: var(--sp-7); padding-left: var(--sp-5); border-left: 2px solid var(--accent); }
+.callout__title { font-size: var(--fs-lg); }
+.callout__body { max-width: var(--measure-sm); margin-top: var(--sp-2); color: var(--ink-soft); font-size: var(--fs-md); }
+.callout__links { margin-top: var(--sp-3); }
+
+@media (min-width: 48rem) {
+  .post-row, .news-item { grid-template-columns: var(--date-col) minmax(0, 1fr); }
+}
+@media (min-width: 64rem) {
+  /* The news keeps its measure; the callout takes the last four of twelve columns. */
+  .home-news--with-callout {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 0 var(--sp-6);
+    align-items: start;
+  }
+  .home-news--with-callout .callout { margin-top: var(--sp-2); }
+}
+
+/* ---- Blog index ------------------------------------------------------------------------- */
+
+.post-list { max-width: calc(var(--date-col) + var(--sp-5) + var(--measure-wide)); list-style: none; margin: 0; padding: 0; }
+.post-entry { display: grid; gap: var(--sp-2) var(--sp-5); padding-block: var(--sp-6); border-top: 1px solid var(--line); }
+.post-entry__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); color: var(--ink-muted); }
+.post-entry__title { font-size: var(--fs-lg); }
+.post-entry__title a { color: var(--ink); text-decoration: none; }
+.post-entry__title a:hover { color: var(--accent-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+.post-entry__description { max-width: var(--measure-sm); color: var(--ink-soft); font-size: var(--fs-md); }
+.post-entry__links { margin-top: var(--sp-1); }
+@media (min-width: 48rem) {
+  .post-entry { grid-template-columns: var(--date-col) minmax(0, 1fr); align-items: baseline; }
+  .post-entry > * { grid-column: 2; }
+  /* The date column spans two rows, so a draft flag under the date does not push the text down. */
+  .post-entry__meta { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; align-items: flex-start; }
+}
+
+/* ---- Publications page ------------------------------------------------------------------ */
+
+.year-nav { margin-top: var(--sp-5); }
+/* The years are inline boxes in a balanced block: when they do not fit on one line the lines
+   come out equally long (four and four, not seven and one), however many years there are.
+   The word space between two items is closed, so the gap is the margin alone. */
+.year-nav__list { list-style: none; margin: 0; padding: 0; word-spacing: -1ch; text-wrap: balance; }
+.year-nav__list li { display: inline-block; margin-right: var(--sp-4); word-spacing: normal; }
+.year-nav__list li:last-child { margin-right: 0; }
+.year-nav a { display: inline-block; padding-block: var(--sp-2); color: var(--ink-soft); }
+.year-nav a:hover { color: var(--accent-strong); }
+
+.pub-year { max-width: calc(var(--date-col) + var(--sp-5) + var(--measure-wide)); margin-top: var(--sp-6); }
+/* The year stays in sight while its group is read: a bar on a phone, a label in the date
+   column on a wide screen. */
+.pub-year__title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: var(--sp-4);
+  padding-block: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+}
+@media (min-width: 48rem) {
+  .pub-year {
+    display: grid;
+    grid-template-columns: var(--date-col) minmax(0, 1fr);
+    gap: 0 var(--sp-5);
+    align-items: start;
+    padding-top: var(--sp-6);
+    border-top: 1px solid var(--line);
+  }
+  .pub-year__title { top: var(--sp-5); margin: 0; padding: 0; border: 0; background: none; }
+}
+
+/* ---- CV --------------------------------------------------------------------------------- */
+
+.cv-section { max-width: calc(var(--date-col) + var(--sp-5) + var(--measure-wide)); margin-top: var(--sp-8); }
+.page-header + .cv-section { margin-top: 0; }
+.cv-section__title { padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.cv-list, .cv-lines { list-style: none; margin: 0; padding: 0; }
+.cv-entry { display: grid; gap: var(--sp-0) var(--sp-5); padding-block: var(--sp-5); border-top: 1px solid var(--line); }
+.cv-entry:first-child { border-top: 0; }
+.cv-entry__title { font-size: var(--fs-base); line-height: var(--lh-snug); }
+.cv-entry__place { color: var(--ink-soft); font-size: var(--fs-md); }
+.cv-entry__dates { color: var(--ink-muted); }
+.cv-entry__highlights { max-width: var(--measure-sm); margin-top: var(--sp-3); padding-left: var(--sp-4); list-style: disc; font-size: var(--fs-md); }
+.cv-entry__highlights li + li { margin-top: var(--sp-2); }
+.cv-entry__highlights li::marker { color: var(--ink-muted); font-size: 0.8em; }
+.cv-entry__detail { max-width: var(--measure-sm); margin-top: var(--sp-2); font-size: var(--fs-md); }
+.cv-facts { margin: 0; }
+.cv-fact, .cv-lines li { display: grid; gap: var(--sp-0) var(--sp-5); padding-block: var(--sp-3); border-top: 1px solid var(--line); font-size: var(--fs-md); }
+.cv-fact:first-child, .cv-lines li:first-child { border-top: 0; }
+@media (min-width: 48rem) {
+  .cv-entry, .cv-fact { grid-template-columns: var(--date-col) minmax(0, 1fr); align-items: baseline; }
+  .cv-entry > * { grid-column: 2; }
+  .cv-entry__dates { grid-column: 1; grid-row: 1 / span 2; }
+  /* Talks and awards have no dates. The list, not its items, is moved to the content column,
+     so the hairlines start at the text and no empty date cell is ruled off. */
+  .cv-lines { margin-left: calc(var(--date-col) + var(--sp-5)); }
+}
+
+/* ---- Post ------------------------------------------------------------------------------- */
+
+.post__header { max-width: var(--measure-wide); }
+.breadcrumb ol { display: flex; list-style: none; margin: 0; padding: 0; font-size: var(--fs-md); }
+.breadcrumb a { display: inline-flex; align-items: center; min-height: var(--sp-6); color: var(--ink-soft); font-weight: var(--fw-medium); text-decoration: none; }
+.breadcrumb a::before {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0.5em 0 0.15em;
+  border: solid currentColor;
+  border-width: 0 0 var(--stroke) var(--stroke);
+  transform: rotate(45deg);
+}
+.breadcrumb a:hover { color: var(--accent-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+/* Small facts separated by middle dots. Every item carries its dot in front of it, in a box
+   of one width; the line is pulled left by that width and clipped there. So the first item
+   of every line, a wrapped one too, starts at the left edge and without a dot. */
+.post__meta {
+  --dot: var(--sp-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) 0;
+  margin: var(--sp-5) 0 0 calc(-1 * var(--dot));
+  clip-path: inset(0 0 0 var(--dot));
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+}
+.post__meta > *::before { content: "\00b7"; display: inline-block; width: var(--dot); text-align: center; }
+.post__meta > .draft-flag { margin-left: var(--dot); }
+.post__meta > .draft-flag::before { content: none; }
+.post__title { margin-top: var(--sp-3); }
+.post__standfirst {
+  max-width: var(--measure);
+  margin-top: var(--sp-4);
+  color: var(--ink-soft);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+}
+.post__byline { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-5); font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.post__avatar { width: var(--control-sm); border-radius: var(--radius); font-size: var(--fs-xs); }
+.post__links { margin-top: var(--sp-4); }
+/* The cover spans the text and, on a wide screen, the contents rail beside it. */
+.post__cover { max-width: calc(var(--measure) + var(--rail-gap) + var(--rail)); margin-top: var(--sp-6); }
+.post__cover img { display: block; width: 100%; border-radius: var(--radius-lg); background: var(--surface); }
+
+.post__layout { margin-top: var(--sp-7); }
+.post__body { max-width: var(--measure); min-width: 0; line-height: var(--lh-prose); }
+
+/* Contents: a block above the text, and a sticky rail beside it on a wide screen. */
+.toc { max-width: var(--measure); margin-bottom: var(--sp-7); }
+.toc__list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; border-left: 1px solid var(--line); font-size: var(--fs-md); line-height: var(--lh-snug); }
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-4);
+  border-left: 2px solid transparent;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; }
+/* The section being read (set by site.js): ink, with the accent on the rule. */
+.toc a[aria-current] { border-left-color: var(--accent); color: var(--ink); font-weight: var(--fw-semibold); }
+@media (min-width: 64rem) {
+  .post__layout--toc {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) var(--rail);
+    gap: 0 var(--rail-gap);
+    align-items: start;
+  }
+  .post__layout--toc .post__body { grid-column: 1; grid-row: 1; }
+  .post__layout--toc .toc {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: var(--sp-6);
+    max-height: calc(100vh - 2 * var(--sp-6));
+    margin: 0;
+    overflow-y: auto;
+  }
+  .post__layout--toc .toc__list { font-size: var(--fs-sm); }
+}
+
+.citation { max-width: var(--measure); margin-top: var(--sp-8); }
+.citation__header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-3); }
+/* A BibTeX entry is read and copied, not run: its long lines wrap instead of scrolling. The
+   rest of a wrapped line hangs four characters in, so it cannot be taken for a new field. */
+.citation__bibtex { white-space: pre-wrap; text-indent: 4ch hanging each-line; }
+.citation__bibtex code { overflow-wrap: anywhere; }
+.copy-button {
+  min-height: var(--control-sm);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+}
+.copy-button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
+
+.post-nav {
+  display: grid;
+  gap: var(--sp-5) var(--sp-6);
+  max-width: var(--measure);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+.post-nav__link { display: block; text-decoration: none; }
+.post-nav__label { display: block; }
+.post-nav__title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: var(--sp-1);
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+.post-nav__link:hover .post-nav__title { color: var(--accent-strong); text-decoration: underline; text-decoration-thickness: 1px; }
+@media (min-width: 40rem) {
+  .post-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-nav__link--next { grid-column: 2; text-align: right; }
+}
+
+/* ---- Rendered Markdown ------------------------------------------------------------------ */
+
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 2.25em; }
+.prose h3 { margin-top: 1.75em; font-size: var(--fs-lg); }
+.prose h2 + *, .prose h3 + * { margin-top: 0.6em; }
+.prose ul, .prose ol { padding-left: 1.25em; }
+.prose li + li { margin-top: 0.4em; }
+.prose li::marker { color: var(--ink-muted); }
+.prose blockquote { padding-left: var(--sp-5); border-left: 2px solid var(--accent); color: var(--ink-soft); }
+.prose hr { margin-block: var(--sp-7); border: 0; border-top: 1px solid var(--line); }
+.prose summary { cursor: pointer; font-weight: var(--fw-semibold); }
+.prose details > * + * { margin-top: var(--sp-3); }
+
+code, pre, .math { font-family: var(--font-mono); font-variant-numeric: normal; }
+code {
+  padding: 0.1em 0.3em;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+pre {
+  padding: var(--sp-4) var(--sp-5);
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-normal);
+  tab-size: 4;
+}
+pre code { padding: 0; border-radius: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+pre:focus-visible { outline-offset: 2px; }
+@media (max-width: 39.9375rem) {
+  /* On a phone a panel of code gives two more characters of every line to its text. */
+  pre { padding-inline: var(--sp-4); }
+}
+/* Syntax colours for Pygments: ink, plus three tones, each at least 4.5:1 on --surface.
+   Weight carries the structure, so the block stays calm. */
+.highlight .c, .highlight .c1, .highlight .ch, .highlight .cm, .highlight .cs, .highlight .sd { color: var(--ink-muted); }
+.highlight .k, .highlight .kc, .highlight .kd, .highlight .kn, .highlight .kr, .highlight .kt, .highlight .ow { color: var(--accent); font-weight: var(--fw-semibold); }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sa, .highlight .sb, .highlight .se, .highlight .si,
+.highlight .m, .highlight .mf, .highlight .mi, .highlight .mh { color: var(--code-string); }
+.highlight .nf, .highlight .nc, .highlight .nd { font-weight: var(--fw-semibold); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); font-variant-numeric: tabular-nums; line-height: var(--lh-snug); }
+th, td { padding: var(--sp-2) var(--sp-5) var(--sp-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+/* A long column head wraps and stands on the rule, so a table of a few columns fits a phone. */
+th { border-bottom-color: var(--ink); color: var(--ink-soft); font-size: var(--fs-sm); font-weight: var(--fw-semibold); vertical-align: bottom; }
+
+.figure img { display: block; border-radius: var(--radius); background: var(--surface); }
+figcaption { margin-top: var(--sp-3); color: var(--ink-muted); font-size: var(--fs-sm); line-height: var(--lh-normal); }
+.prose .figure, .prose .highlight, .prose > pre, .prose .table-wrap { margin-block: 1.75em; }
+
+/* Maths: the TeX source in mono until KaTeX has drawn it, then KaTeX at the x-height of the text. */
+.math { font-size: 0.875em; }
+.math .katex { font-size: 1.3em; }
+.math--display { display: block; overflow-x: auto; padding-block: var(--sp-1); text-align: center; }
+
+.footnote { margin-top: var(--sp-7); color: var(--ink-soft); font-size: var(--fs-md); line-height: var(--lh-normal); }
+.footnote hr { margin: 0 0 var(--sp-4); }
+.footnote-ref { padding: 0 0.15em; font-weight: var(--fw-semibold); text-decoration: none; }
+.footnote-backref { text-decoration: none; }
+
+/* ---- 404 -------------------------------------------------------------------------------- */
+
+.page-kicker { margin-bottom: var(--sp-3); color: var(--ink-muted); }
+.error-page__links { margin-top: var(--sp-5); gap: var(--sp-2) var(--sp-6); }
+
+/* ---- Motion and print ------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  a, .profile-link, .brand__mark, .button, .copy-button, .site-nav__link, .post-card__cover--type {
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, text-decoration-color 0.15s;
+  }
+  .site-nav__toggle-icon::before, .site-nav__toggle-icon::after { transition: transform 0.2s, top 0.2s; }
+}
+
+@media print {
+  .site-header, .site-footer, .skip-link, .toc, .post-nav, .copy-button, .year-nav, .page-actions { display: none; }
+  /* The CV is the page that is printed and kept, and on screen only the header and the footer
+     say whose it is. On paper the footer becomes its letterhead: the name and the address,
+     above the title. The body is a flex column, so order alone moves it there. */
+  .page--cv .site-footer { display: block; order: -1; margin-bottom: var(--sp-6); border-top: 0; border-bottom: 1px solid var(--line); }
+  .page--cv .site-footer__inner { align-items: baseline; padding: 0 0 var(--sp-3); }
+  .page--cv .site-footer__name { font-size: var(--fs-lg); }
+  .page--cv .site-footer__feed { display: none; }
+  .site-main { padding: 0; }
+  body { font-size: 11pt; }
+  a { color: inherit; }
+  .pub-year__title { position: static; }
+  .pub, .cv-entry, .news-item, .post-entry { break-inside: avoid; }
+  /* A heading is never the last thing on a sheet. */
+  h1, h2, h3 { break-after: avoid; }
+}

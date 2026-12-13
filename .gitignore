@@ -1,0 +1,13 @@
+# Private working material: raw facts about the owner. Never commit, never publish.
+sources/
+
+# Build output and local tooling
+dist/
+.venv/
+.shots/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local Claude Code state (agents and workflows under .claude/ ARE committed)
+.claude/settings.local.json

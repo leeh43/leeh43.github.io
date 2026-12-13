@@ -1,0 +1,100 @@
+# CV page. Schema: docs/SPEC.md section 5.4.
+#
+# Wording follows the public-safe level of sources/facts.md: no internal numbers, tool names or
+# project names, and nothing about unpublished work. Highlights are inline Markdown, one line each.
+
+experience:
+  - role: Research Scientist
+    org: Meta Superintelligence Labs
+    location: Bellevue, WA
+    start: "2025-07"
+    end: present
+    highlights:
+      - "Work on perception pre-training and post-training, and on video intelligence."
+      - "Multimodal pretraining data mixtures across image, text and video, including the pretraining data mixture for the core model behind [Muse Spark](https://ai.meta.com/blog/introducing-muse-spark-msl/), released Apr 8, 2026."
+      - "Lead data-dependent scaling-law research: mixture composition, sampling and curricula for pretraining and midtraining."
+      - "Build evaluation benchmarks (OCR, grounding, medical reasoning, video understanding, multilingual, video generation) and LLM/VLM-as-judge automatic evaluation."
+      - "Extended scaling-law formulations to 3D medical imaging (CT, MRI, PET) through a knowledge-transfer scaling law: [Knowledge Transfer Scaling Laws for 3D Medical Imaging](https://arxiv.org/abs/2605.06859), NeurIPS 2026."
+      - "Led [ReVision3D](https://leeh43.github.io/ReVision3D/), a recursive self-improvement framework for 3D medical perception."
+      - "Co-author of [SWE-Together](https://togetherbench.com), a multi-turn evaluation of coding agents."
+      - "Video Intelligence team: recursive self-improvement for video generation, agentic end-to-end video generation pipelines, and benchmarking and evaluation for generative video."
+
+  - role: Applied Scientist II
+    org: Microsoft Research and Microsoft Health AI
+    location: Redmond, WA
+    start: "2023-07"
+    end: "2025-07"
+    highlights:
+      - "Worked on biomedical foundation models for 3D image segmentation, with papers in Nature Methods ([BiomedParse](https://doi.org/10.1038/s41592-024-02499-w)) and at CVPR 2025 and MICCAI 2025."
+      - "Proposed the formulation behind BiomedParse and led its Azure deployment."
+      - "Benchmarked and fine-tuned large foundation models for medical report generation, longitudinal tumor tracking and 3D image retrieval."
+      - "Worked on multimodal foundation embeddings for survival prediction ([M4Survive](https://arxiv.org/abs/2503.10057)) and report summarization, and [wrote about](https://www.linkedin.com/posts/hl3003_cancer-survival-with-radiology-pathology-activity-7290171814930980864-ygSy) combining radiology and pathology embeddings for cancer survival with healthcare models in Azure AI Foundry."
+
+  - role: Applied Scientist Intern
+    org: Microsoft Research and Microsoft Health AI
+    location: Redmond, WA
+    start: "2022-06"
+    end: "2022-09"
+    highlights:
+      - "Unified contrastive learning for transformer pretraining across image regions and text; region-based contrastive pretraining for anatomy-aware medical image retrieval ([arXiv:2305.05598](https://arxiv.org/abs/2305.05598))."
+
+  - role: Medical Image Analysis Intern
+    org: Siemens Corporate Technology
+    location: Princeton, NJ
+    start: "2018-06"
+    end: "2018-12"
+    highlights:
+      - "2D/3D registration and real-time ultrasound probe detection; CycleGAN-based domain adaptation for synthetic training data."
+
+appointments:
+  - role: Adjoint Assistant Professor
+    org: Vanderbilt University
+    location: Remote
+    start: "2024-04"
+    end: present
+    highlights:
+      - "Collaborate with Johns Hopkins (Prof. Alan Yuille, Prof. Zongwei Zhou) on 3D medical image segmentation benchmarks."
+      - "Supervise and mentor PhD candidates."
+
+  - role: Graduate Research Assistant
+    org: Vanderbilt University, EECS
+    start: "2019-09"
+    end: "2023-06"
+    highlights:
+      - "Advisor: Prof. Bennett Landman."
+      - "Large-scale self-supervised pretraining for vision transformers ([UNesT](https://doi.org/10.1016/j.media.2023.102939)) and 3D re-parameterization of large kernel convolutions ([3D UX-Net](https://arxiv.org/abs/2209.15076), ICLR 2023; [Rep3D](https://arxiv.org/abs/2505.19603), ICML 2026)."
+      - "Adaptive contrastive learning and semi-supervised pipelines with knowledge distillation."
+
+education:
+  - degree: Ph.D., Computer Science
+    school: Vanderbilt University
+    date: "2023-06"
+    # TODO(owner): the title below is the one in the Vanderbilt repository ("Network"); the CV says "Networks".
+    detail: "Dissertation: [Exploring Explainable Optimization in Medical Segmentation Network for Multi-Scale Generalization with Anatomical Atlas](https://hdl.handle.net/1803/18351). Advisor: Prof. Bennett Landman."
+
+  - degree: M.S., Biomedical Engineering
+    school: Columbia University
+    date: "2018-12"
+
+  - degree: B.Eng., Biomedical Engineering
+    school: The Chinese University of Hong Kong
+    date: "2017-07"
+    detail: "Second Class Honors (Upper Division); Final Year Project Poster Award."
+
+service:
+  - label: Reviewer
+    text: "NeurIPS, ICLR, CVPR, MICCAI, ISBI, IEEE TMI, Scientific Reports, Computers in Biology and Medicine, NPJ Digital Medicine"
+  - label: Workshop committee
+    text: "MICCAI MMMI 2023"
+
+talks:
+  - "Invited talk, Microsoft MLADS"
+  - "Invited talk, Vanderbilt VISE Symposium"
+  - "Invited talk, CUHK Seminar Series"
+
+awards:
+  - "Vanderbilt Graduate Travel Scholarship"
+  - "Most Senior Student in Lab, Vanderbilt MASI Lab"
+
+# TODO(owner): there is no public CV PDF yet. To add a download link, save a version without
+# phone number or address as content/assets/cv.pdf and add the line:  pdf: assets/cv.pdf

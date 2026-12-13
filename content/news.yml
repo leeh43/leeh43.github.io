@@ -1,0 +1,51 @@
+# News log. Schema: docs/SPEC.md section 5.2.
+#
+# Newest first. One sentence per item, inline Markdown, first person where a subject is needed.
+# Dates are month-level ("YYYY-MM", quoted). Items of the same month keep the order of this
+# file, so put the newer one first; the comment after each date gives the day from the timeline
+# in sources/facts.md.
+
+- date: "2026-12"   # Dec 7 to 10
+  text: "At NeurIPS 2026 in Sydney, December 7 to 10, where [Knowledge Transfer Scaling Laws for 3D Medical Imaging](https://arxiv.org/abs/2605.06859) is [on the program](https://neurips.cc/virtual/2026/poster/149904)."
+
+- date: "2026-11"   # Nov 30
+  text: "Our Video Intelligence team at Meta is hiring PhD research interns for 2027: [details in the hiring post](https://www.linkedin.com/posts/hl3003_research-scientist-intern-video-intelligence-activity-7533316447658409984-LC9b)."
+
+- date: "2026-10"   # Oct 2
+  text: "Released [ReVision3D](https://leeh43.github.io/ReVision3D/), a recursive self-improvement framework for 3D medical perception, with the [arXiv preprint](https://arxiv.org/abs/2609.32984) and the [code](https://github.com/leeh43/ReVision3D)."
+
+- date: "2026-09"   # Sep 25
+  text: "[Knowledge Transfer Scaling Laws for 3D Medical Imaging](https://arxiv.org/abs/2605.06859) was accepted to NeurIPS 2026."
+
+- date: "2026-07"   # Jul 9
+  text: "Presented [Rep3D](https://arxiv.org/abs/2505.19603) as a [poster at ICML 2026](https://icml.cc/virtual/2026/poster/60610) in Seoul."
+
+- date: "2026-07"   # Jul 2
+  text: "[Evaluating the robustness and readiness of large frontier models in health AI applications](https://doi.org/10.1038/s41591-026-04501-8) is out in Nature Medicine; I am a co-author."
+
+- date: "2026-07"   # Jul 1
+  text: "[SWE-Together](https://togetherbench.com), a benchmark for coding agents in multi-turn user sessions, is out; I am a co-author of the [paper](https://arxiv.org/abs/2606.29957)."
+
+- date: "2026-05"   # May 11
+  text: "Shared the arXiv version of [Knowledge Transfer Scaling Laws for 3D Medical Imaging](https://arxiv.org/abs/2605.06859), which casts the pretraining data mixture for 3D medical imaging as a scaling-law problem."
+
+- date: "2026-05"   # May 1
+  text: "[Spatially-Adaptive Gradient Re-parameterization for 3D Large Kernel Optimization](https://arxiv.org/abs/2505.19603), the Rep3D paper, was accepted to ICML 2026."
+
+- date: "2026-04"   # Apr 8
+  text: "Meta released [Muse Spark](https://ai.meta.com/blog/introducing-muse-spark-msl/); I worked on the pretraining data mixture for the core model behind it ([LinkedIn post on the launch](https://www.linkedin.com/posts/hl3003_finally-to-see-this-launch-today-feels-activity-7447779422650265600-nG-r))."
+
+- date: "2025-08"   # announced Aug 14; the start date on the CV page is Jul 2025
+  text: "Announced that I joined Meta Superintelligence Labs as a Research Scientist ([LinkedIn announcement](https://www.linkedin.com/posts/hl3003_farewell-microsoft-im-thrilled-to-share-activity-7361607048859475969-6tUZ))."
+
+- date: "2025-01"   # Jan 29
+  text: "Wrote about [combining radiology and pathology embeddings for cancer survival prediction](https://www.linkedin.com/posts/hl3003_cancer-survival-with-radiology-pathology-activity-7290171814930980864-ygSy), using healthcare models in Azure AI Foundry."
+
+- date: "2024-04"
+  text: "Started as Adjoint Assistant Professor at Vanderbilt University ([LinkedIn post on the appointment](https://www.linkedin.com/posts/hl3003_im-excited-to-share-that-im-starting-a-activity-7189454120259411968-IpKD))."
+
+- date: "2023-07"
+  text: "Joined Microsoft Health AI as Applied Scientist II."
+
+- date: "2023-06"
+  text: "Received my Ph.D. in Computer Science from Vanderbilt University ([dissertation](https://hdl.handle.net/1803/18351))."

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Three overlapping wave lines">
+  <rect width="1200" height="630" fill="#e9eef3"/>
+  <g fill="none" stroke-linecap="round" stroke-width="10">
+    <path stroke="#34597a" d="M0 300 C 150 180, 250 180, 400 300 S 650 420, 800 300 S 1050 180, 1200 300"/>
+    <path stroke="#6f94b3" d="M0 350 C 100 290, 200 290, 300 350 S 500 410, 600 350 S 800 290, 900 350 S 1100 410, 1200 350"/>
+    <path stroke="#a9c1d4" d="M0 400 C 75 370, 150 370, 225 400 S 375 430, 450 400 S 600 370, 675 400 S 825 430, 900 400 S 1050 370, 1125 400 S 1200 420, 1200 400"/>
+  </g>
+</svg>

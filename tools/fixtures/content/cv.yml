@@ -1,0 +1,28 @@
+# Fictional fixture data. There are no appointments, talks or awards, so those sections must
+# be left out of the page.
+experience:
+  - role: Field Researcher
+    org: Saltmarsh Institute
+    location: Port Aven
+    start: "2024-10"
+    end: present
+    highlights:
+      - Run the water-level network on the harbour wall, **twelve gauges** in all.
+      - Maintain the open record at [data.saltmarsh.example](https://data.saltmarsh.example/port-aven).
+  - role: Instrument Technician
+    org: Harbour University
+    start: "2022-07"
+    end: "2024-09"
+appointments: []
+education:
+  - degree: Ph.D., Coastal Engineering
+    school: Harbour University
+    date: "2022-06"
+    detail: Thesis, *Cheap Sensors in Salt Water*.
+  - degree: B.Sc., Physics
+    school: Harbour University
+    date: "2017"
+service:
+  - {label: Reviewer, text: "Journal of Coastal Instruments, Conference on Environmental Sensing"}
+  - {label: Organiser, text: "Workshop on Small Instruments, 2025"}
+pdf: assets/cv.pdf

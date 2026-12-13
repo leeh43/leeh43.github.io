@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+
+{#- SPEC 6, Publications: the full list, grouped by year, newest year first. The row of years
+    under the title jumps to a group; it is left out when there is only one. -#}
+{% block content %}
+{% call m.page_header(page) %}
+  {% if pub_years|length > 1 %}
+  <nav class="year-nav" aria-label="Jump to a year">
+    <ul class="year-nav__list">
+      {% for group in pub_years %}
+      <li><a href="#year-{{ group.year }}">{{ group.year }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+{% endcall %}
+{% for group in pub_years %}
+<section class="pub-year" aria-labelledby="year-{{ group.year }}">
+  <h2 class="pub-year__title" id="year-{{ group.year }}">{{ group.year }}</h2>
+  <ul class="pub-list">
+    {% for pub in group.entries %}
+    {{ m.pub_item(pub) }}
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<p class="empty">No publications listed yet.</p>
+{% endfor %}
+{% endblock %}
