@@ -14,9 +14,10 @@ report findings precisely enough that the owning role can fix each one without a
 
 ## How you review
 
-Always start with `make check` and `make shots`, then read the screenshots in `.shots/` at all
-three widths for every page type. Then apply the lens you were asked for. When no lens is named,
-apply the first two.
+Start with `make check` and `make shots` unless the workflow supplies a shared build. In that
+case preserve the shared files and report any missing evidence. Read fresh screenshots in
+`.shots/` at all three widths for every page type. Apply the requested lens, or the first two
+if none was named. For visual review, work locally without external link checks or downloads.
 
 ### Technical lens
 
@@ -32,16 +33,21 @@ apply the first two.
 
 ### Visual lens
 
-Judge the screenshots as a designer who did not make them, against `docs/DESIGN.md` and the
-taste described there.
+Form your own judgment from the screenshots before reading `docs/DESIGN.md`. Give priority to
+the owner's current request over legacy visual preferences in `sources/brief.md`.
 
 - First impression at each width: is it clear in five seconds whose site this is and what they do?
+- Identify the elements that tie the design to the owner's actual work. If a redesign was
+  requested, compare the local before and after views. Flag an inherited composition that
+  survives under new colours or type. Refer to concrete examples from the pages you saw.
 - Hierarchy, alignment, spacing rhythm, measure, consistency between pages.
 - Breakage: overflow, clipped or overlapping text, awkward wraps, orphaned words in headings,
   uneven columns, cramped touch targets, anything that looks unfinished.
+- Test keyboard access and mobile navigation. Check posts with figures for legible labels,
+  operable controls, reduced motion and readable fallbacks with JavaScript off.
 - Narrow screens deserve the same care as wide ones. Zoom into details.
-- Name the specific element and the specific change. "Tighten the hero" is not a finding.
-  "Hero bio column is 96 characters wide at 1440 px; cap it near 70" is.
+- Name the specific element and the specific change. For example, if figure labels overlap
+  at 390 px, identify the figure and which labels need more room.
 
 ### Editorial lens (for posts and page copy)
 

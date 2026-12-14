@@ -52,7 +52,19 @@ will", no "Let's dive in", no rhetorical questions as headings, no summary that 
 - Three to five `##` sections with headings that say something. Short paragraphs. One idea each.
 - Define a term the first time it appears. Prefer the concrete example to the general statement.
 - Link the first mention of each paper, project and tool.
-- Use a figure only when the material provides one you may use. Never draw a chart of results.
+- Sections are numbered findings (`## 1. ...`), and figures are numbered in their captions and
+  referred to by number.
+- A figure with data is written as a table of numbers inside `figure.poster`, and the site draws
+  the chart (`docs/SPEC.md` section 5.5). Copy every number from its source: a table of the
+  paper, a value printed in a figure, or the project page's own data. Name the source in the
+  caption. Never read a number off the geometry of a plot, and never estimate or interpolate
+  one; show it with the precision the source shows. If the source prints no numbers, use its
+  image as a static figure, or no figure.
+- A post about a result may open with one lead figure (`figure.poster--lead`, SPEC 5.5): a
+  figure in stages that plays through the main result, placed before the first paragraph, with
+  a caption that has no number. Use one only when the source publishes the numbers for every
+  stage, or the outcome of every unit of a board. Record where the numbers come from in
+  `sources/notes/figure-data.md`.
 - End when the argument ends.
 
 ## Before you report

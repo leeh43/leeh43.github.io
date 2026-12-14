@@ -59,6 +59,9 @@
     - {label: "Code", url: "https://github.com/leeh43/Rep3D"}
     - {label: "Post", url: "blog/why-large-3d-kernels-fail-to-train/"}
 
+# The homepage currently shows the first three selected papers. Increase `home.publications`
+# in site.yml to include more summaries, then move this comment to the new cutoff.
+
 - title: "3D UX-Net: A Large Kernel Volumetric ConvNet Modernizing Hierarchical Transformer for Medical Image Segmentation"
   authors: ["H. H. Lee", "S. Bao", "Y. Huo", "B. A. Landman"]
   et_al: false
@@ -98,12 +101,6 @@
     - {label: "Paper", url: "https://doi.org/10.1038/s41598-026-38473-z"}
     - {label: "arXiv", url: "https://arxiv.org/abs/2311.13752"}
     - {label: "Code", url: "https://github.com/abachaa/3D-MIR"}
-
-# ---- Selected, but not on the home page while `home.publications` in site.yml is 6 --------------
-# The entries from here to the end of the selected block are in the CV's selected list too. The
-# home page stops above this line, and the publications page lists every paper without its
-# summary, so the summaries below are not shown anywhere yet. To show them, raise
-# `home.publications`. Move this comment when that number or the order of the block changes.
 
 - title: "Boltzmann Attention Sampling for Image Analysis with Small Objects"
   authors: ["T. Zhao", "S. Kiblawi", "N. Usuyama", "H. H. Lee", "S. Preston", "H. Poon", "M. Wei"]

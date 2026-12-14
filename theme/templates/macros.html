@@ -14,7 +14,11 @@
 {%- if name == "scholar" -%}
 <path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/>
 {%- elif name == "github" -%}
-<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10"/><path d="M18 10v1a4 4 0 0 1-4 4H6"/>
+<path d="M9 21v-3.5c-3.6 1-4.5-.6-5.6-2.1M15 21v-3.4c0-1.1-.3-1.7-.9-2.2 3.2-.4 6.2-1.6 6.2-6.1 0-1.4-.5-2.6-1.4-3.5a5 5 0 0 0-.2-3.6s-1.4-.1-3.9 1.5a13 13 0 0 0-5.6 0C6.7 2.1 5.3 2.2 5.3 2.2a5 5 0 0 0-.2 3.6c-.9.9-1.4 2.1-1.4 3.5 0 4.5 3 5.7 6.2 6.1-.6.5-.9 1.1-.9 2.2"/>
+{%- elif name == "lab" -%}
+<path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5v5"/>
+{%- elif name == "university" -%}
+<path d="M2 9h20L12 3zM5 12v5m5-5v5m4-5v5m5-5v5M2 20h20"/>
 {%- elif name == "linkedin" -%}
 <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v6"/><path d="M8 7.5v.01"/><path d="M12 17v-6"/><path d="M12 13.5a2.5 2.5 0 0 1 5 0V17"/>
 {%- elif name == "x" -%}
@@ -25,6 +29,10 @@
 <path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/><path d="M9 12h6"/><path d="M9 16h6"/>
 {%- elif name == "rss" -%}
 <path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.25" fill="currentColor" stroke="none"/>
+{%- elif name == "globe" -%}
+<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/>
+{%- elif name == "arrow" -%}
+<path d="M3 12h17m-6-6 6 6-6 6"/>
 {%- else -%}
 <path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/>
 {%- endif -%}
@@ -38,10 +46,10 @@
 
 {#- A row of text links. `about` names the thing they belong to, so that "Paper" or "Read"
     still makes sense to someone who hears the link out of context. -#}
-{% macro link_row(links, about="", class="") -%}
+{% macro link_row(links, about="", class="", arrows=false) -%}
 <ul class="link-row{{ " " ~ class if class }}">
   {% for link in links %}
-  <li><a href="{{ link.url }}"{% if about %} aria-label="{{ link.label }}: {{ about }}"{% endif %}>{{ link.label }}</a></li>
+  <li><a href="{{ link.url }}"{% if about %} aria-label="{{ link.label }}: {{ about }}"{% endif %}>{{ link.label }}{% if arrows and link.external %}{{ icon("link", 14) }}{% endif %}</a></li>
   {% endfor %}
 </ul>
 {%- endmacro %}
@@ -66,7 +74,7 @@
     src is the address of assets/img/logo.svg from the page. -#}
 {% macro logo(src, class="") -%}
 {#- logo:begin (written by tools/make_logo.py, do not edit by hand) -#}
-<img class="logo{{ " " ~ class if class }}" src="{{ src }}" alt="" width="63" height="52" data-logo data-radius="10.0" data-half="4.8" data-yaw="-1.48" data-elev="0.62" data-sway="0.2" data-box="31.6 26.2" data-light-from="-0.38 0.62 0.69" data-dark="#084c3f" data-light="#6cc4ae" data-edge="#063b31">
+<img class="logo{{ " " ~ class if class }}" src="{{ src }}" alt="" width="63" height="52" data-logo data-radius="10.0" data-half="4.8" data-yaw="-1.48" data-elev="0.62" data-sway="0.2" data-box="31.6 26.2" data-light-from="-0.38 0.62 0.69" data-dark="#263881" data-light="#94adff" data-edge="#1d2a76">
 {#- logo:end -#}
 {%- endmacro %}
 
@@ -95,20 +103,22 @@
 </ul>
 {%- endmacro %}
 
-{#- A featured post. Without a cover image the title itself is set as a typographic cover.
-    lead=true marks the first card of the home page, the large one (SPEC 5.1). -#}
+{#- The lead pairs the text with a chart or a cover. Without art the title takes the full row. -#}
 {% macro post_card(post, heading="h3", lead=false) -%}
 <article class="post-card{{ " post-card--lead" if lead }}">
-  {% if post.cover %}
-  <img class="post-card__cover" src="{{ post.cover.src }}" alt="{{ post.cover.alt }}" width="{{ post.cover.width }}" height="{{ post.cover.height }}" loading="lazy" decoding="async">
-  {% else %}
-  <div class="post-card__cover post-card__cover--type" aria-hidden="true"></div>
-  {% endif %}
   <div class="post-card__body">
     {{ date(post.date, "post-card__date") }}
     <{{ heading }} class="post-card__title"><a href="{{ post.url }}">{{ post.title }}</a></{{ heading }}>
     <p class="post-card__description">{{ post.description }}</p>
   </div>
+  {% if post.cover %}
+  {% if lead and post.board_cover %}
+  <div class="poster poster--preview" data-figure="board" data-unit="{{ post.board_cover.unit }}" hidden>{{ post.board_cover.table }}</div>
+  {% endif %}
+  <img class="post-card__cover" src="{{ post.cover.src }}" alt="{{ post.cover.alt }}" width="{{ post.cover.width }}" height="{{ post.cover.height }}" loading="lazy" decoding="async">
+  {% else %}
+  <div class="post-card__cover post-card__cover--type" aria-hidden="true"></div>
+  {% endif %}
 </article>
 {%- endmacro %}
 
@@ -132,20 +142,33 @@
 <li class="pub{{ " pub--selected" if pub.selected }}" data-type="{{ pub.type }}">
   <cite class="pub__title">{{ pub.title }}</cite>
   <p class="pub__authors">{{ authors(pub) }}</p>
-  <p class="pub__meta"><span class="pub__venue">{{ pub.venue }}</span>&nbsp;<span class="pub__year">{{ pub.year }}</span>{% if pub.note %} <span class="pub__note">{{ pub.note }}</span>{% endif %}</p>
-  {% if summary and pub.summary_html %}
-  <p class="pub__summary">{{ pub.summary_html }}</p>
-  {% endif %}
-  {% if pub.links %}
-  {{ link_row(pub.links, pub.title, "pub__links") }}
-  {% endif %}
+  <div class="pub__reference">
+    <p class="pub__meta"><span class="pub__venue">{{ pub.venue }}</span>&nbsp;<span class="pub__year">{{ pub.year }}</span>{% if pub.note %} <span class="pub__note">{{ pub.note }}</span>{% endif %}</p>
+    {% if pub.links %}
+    {{ link_row(pub.links, pub.title, "pub__links") }}
+    {% endif %}
+    {% if summary and pub.summary_html %}
+    <details class="pub__details">
+      <summary aria-label="Summary of {{ pub.title }}">Summary</summary>
+      <p class="pub__summary">{{ pub.summary_html }}</p>
+    </details>
+    {% endif %}
+  </div>
 </li>
 {%- endmacro %}
 
 {% macro news_item(item) -%}
 <li class="news-item">
   {{ date(item.date, "news-item__date") }}
-  <span class="news-item__text">{{ item.html }}</span>
+  <div class="news-item__text">
+    {{ item.html }}
+    {% if item.details_html %}
+    <details class="news-item__details">
+      <summary>Details</summary>
+      <p>{{ item.details_html }}</p>
+    </details>
+    {% endif %}
+  </div>
 </li>
 {%- endmacro %}
 

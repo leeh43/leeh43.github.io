@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="1600" height="900">
+  <title>Measuring the right signal</title>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.5" fill="#c5cee5"/>
+    </pattern>
+    <path id="wave" d="M-50 0 C70 0 75-48 142-48 S212 96 277 96 S344-154 410-154 S476 154 542 154 S608-74 674-74 S740 0 860 0"/>
+    <g id="strand">
+      <use href="#wave"/>
+      <use href="#wave" transform="translate(-8 0) scale(1 .95)"/>
+      <use href="#wave" transform="translate(-16 0) scale(1 .9)"/>
+      <use href="#wave" transform="translate(-24 0) scale(1 .85)"/>
+      <use href="#wave" transform="translate(-32 0) scale(1 .8)"/>
+    </g>
+    <g id="ribbon">
+      <use href="#strand"/>
+      <use href="#strand" transform="translate(-40 0) scale(1 .75)"/>
+      <use href="#strand" transform="translate(-80 0) scale(1 .56)"/>
+      <use href="#strand" transform="translate(-120 0) scale(1 .42)"/>
+    </g>
+  </defs>
+  <rect width="800" height="450" fill="#f5f7ff"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <g transform="translate(0 225)" fill="none">
+    <use href="#ribbon" transform="translate(800 0) rotate(180)" stroke="#778bd8" stroke-width="2"/>
+    <use href="#ribbon" stroke="#4054c7" stroke-width="2"/>
+    <use href="#wave" stroke="#29378e" stroke-width="4"/>
+    <circle cx="410" cy="-154" r="9" fill="#c15d28" stroke="#f5f7ff" stroke-width="3"/>
+  </g>
+</svg>

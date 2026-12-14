@@ -524,6 +524,24 @@ def add_attributes(raw_tag: str, extra: str) -> str:
     return raw_tag[:-len(close)].rstrip() + extra + (" />" if close == "/>" else ">")
 
 
+def board_cover(body: Markup) -> Optional[Dict[str, Any]]:
+    """Reuse the first table of an opted-in lead board, without its figure id or caption links."""
+    if "data-cover" not in body:
+        return None
+    tags = _StartTags(str(body)).found
+    if not tags or tags[0][2] != "figure" or tags[0][3].get("data-figure") != "board":
+        return None
+    if "poster--lead" not in (tags[0][3].get("class") or "").split():
+        return None
+    for start, _, tag, attrs in tags:
+        if tag == "table":
+            end = body.find("</table>", start)
+            if attrs.get("data-cover") and 0 < end < body.find("</figure>"):
+                return {"table": body[start:end + len("</table>")], "unit": tags[0][3].get("data-unit") or ""}
+            break
+    return None
+
+
 _URL_ATTR = re.compile(
     r"""(?P<lead>\s)(?P<name>href|src|poster)\s*=\s*(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)'|(?P<bare>[^\s"'>]+))""",
     re.I)
@@ -995,7 +1013,7 @@ class Build:
                 "url": href.strip() if path is None else self.internal(path, f'{item.where}: field "href"'),
             })
         if sum(1 for item in self.nav if item["cta"]) > 1:
-            self.problems.error(f"{name}: nav", "more than one item has cta: true. At most one item is the pill")
+            self.problems.error(f"{name}: nav", "more than one item has cta: true. Choose at most one featured link")
 
     def _person(self, person: Reader, name: str) -> Dict[str, Any]:
         out: Dict[str, Any] = {
@@ -1005,6 +1023,7 @@ class Build:
             "role": person.text("role", 'the job title, such as "Research Scientist"'),
             "org": person.text("org", "the organisation"),
             "location": person.text("location", "a place name", required=False),
+            "focus": person.text("focus", "a sentence on current work", required=False),
             "email": None,
             "avatar": None,
             "pub_names": person.texts("pub_names", 'the name forms used in author lists, such as ["A. B. Lee"]'),
@@ -1031,10 +1050,13 @@ class Build:
                     person.error("avatar", f'cannot read the pixel size of "{path}" (PNG, JPEG, GIF, WebP and SVG are supported)')
                 else:
                     out["avatar"] = {"src": mark(path), "path": path, "width": size[0], "height": size[1]}
-        bio = person.text("bio", "Markdown text, two or three short paragraphs")
+        intro = person.text("intro", "a short introduction in Markdown", required=False)
+        out["intro_html"] = self.block(intro, f"{person.where}.intro", headings=False)[0] if intro else ""
+        bio = person.text("bio", "additional background in Markdown")
         out["bio_html"] = self.block(bio, f"{person.where}.bio", headings=False)[0] if bio else ""
 
-        rows = person.items("affiliations", "one to three rows of {name, detail, url}", low=1, high=3)
+        rows = person.items("affiliations", "one to three rows of {name, detail, url}",
+                            required=not intro, low=1, high=3)
         for index, raw in enumerate(rows):
             row = Reader(self.problems, f"{person.where}.affiliations[{index + 1}]", raw)
             entry = {
@@ -1086,9 +1108,11 @@ class Build:
             item = Reader(self.problems, where, raw)
             day = item.day("date", '"YYYY-MM" or "YYYY-MM-DD" in quotes', ("month", "day"))
             text = item.text("text", "one sentence of inline Markdown")
+            details = item.text("details", "additional inline Markdown", required=False)
             item.finish()
             if day and text:
-                self.news.append({"date": day, "html": self.inline(text, f'{where}: field "text"')})
+                self.news.append({"date": day, "html": self.inline(text, f'{where}: field "text"'),
+                                  "details_html": self.inline(details, f'{where}: field "details"') if details else None})
         self.news.sort(key=lambda entry: entry["date"].key, reverse=True)  # stable: ties keep file order
 
     def load_publications(self) -> None:
@@ -1317,6 +1341,7 @@ class Build:
             front.error("cover_alt", "is set, but there is no cover")
 
         post["html"], headings = self.block(body, f"{name}: body", use_math=post["math"])
+        post["board_cover"] = board_cover(post["html"]) if post["cover"] else None
         # SPEC 6: the contents list is built from the ## headings and shows from three up.
         sections = [heading for heading in headings if heading["level"] == 2]
         post["toc"] = sections if len(sections) >= 3 else []

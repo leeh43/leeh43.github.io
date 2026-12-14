@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the site's mark, a Moebius strip, and writes every file that carries it.
 
-    python tools/make_logo.py          # logo.svg, favicon.svg and the mark's tag in macros.html
+    python tools/make_logo.py          # logo.svg, contours.svg, favicon.svg and the mark in macros.html
     python tools/make_logo.py --png    # also apple-touch-icon.png and social-card.png (needs Chrome)
 
 The mark is a band with one half-twist, joined into a loop: a surface with a single side and a
@@ -14,6 +14,7 @@ attributes and read from there. docs/DESIGN.md section 7 describes the mark and 
 from __future__ import annotations
 
 import argparse
+import html
 import math
 import re
 import shutil
@@ -21,7 +22,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import List, Optional, Sequence, Tuple
+from typing import Callable, List, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "theme" / "static" / "img"
@@ -36,19 +37,19 @@ SWAY = 0.2                 # how far the page script may change the elevation
 LIGHT_FROM = (-0.38, 0.62, 0.69)   # towards the light: left, up, towards the reader
 PAD = 1.0
 
-# Shadow, light and edge of the ribbon. On paper: --accent-strong, a mint, a darker edge.
-ON_PAPER = ("#084c3f", "#6cc4ae", "#063b31")
-ON_ACCENT = ("#bfe6da", "#ffffff", "#e9f6f1")   # on the favicon's accent tile
-ACCENT = "#0c6b58"         # --accent in theme/static/css/site.css
-SURFACE = "#f2f5f4"        # --surface
-INK = "#161c1a"            # --ink
+# Shadow, light and edge of the ribbon.
+ON_PAPER = ("#263881", "#94adff", "#1d2a76")
+ON_ACCENT = ("#c4d0ff", "#ffffff", "#ebefff")   # on the favicon's accent tile
+ACCENT = "#4054c7"         # --accent in theme/static/css/site.css
+PAPER = "#ffffff"          # --paper
+INK = "#19223a"            # --ink
 
 Corner = Tuple[float, float]
 Quad = Tuple[float, Tuple[Corner, Corner, Corner, Corner], float]   # depth, corners on the page, light 0..1
 
 
-def quads(yaw: float = YAW, elev: float = ELEV, n: int = SEGMENTS) -> List[Quad]:
-    """The band as pieces, farthest first. site.js has the same function."""
+def projection(yaw: float, elev: float) -> Callable[[float, float], Tuple[float, float, float]]:
+    """The same surface for the small solid mark and the larger line drawing."""
     cy, sy, ce, se = math.cos(yaw), math.sin(yaw), math.cos(elev), math.sin(elev)
 
     def view(u: float, v: float) -> Tuple[float, float, float]:
@@ -58,6 +59,12 @@ def quads(yaw: float = YAW, elev: float = ELEV, n: int = SEGMENTS) -> List[Quad]
         x1, z1 = x * cy + z * sy, -x * sy + z * cy
         return x1, y * ce - z1 * se, y * se + z1 * ce          # right, up, towards the reader
 
+    return view
+
+
+def quads(yaw: float = YAW, elev: float = ELEV, n: int = SEGMENTS) -> List[Quad]:
+    """The band as pieces, farthest first. site.js has the same function."""
+    view = projection(yaw, elev)
     pieces: List[Quad] = []
     for i in range(n):
         u0, u1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
@@ -74,6 +81,53 @@ def quads(yaw: float = YAW, elev: float = ELEV, n: int = SEGMENTS) -> List[Quad]
         pieces.append(((a[2] + b[2] + c[2] + d[2]) / 4, corners, light))   # type: ignore[arg-type]
     pieces.sort(key=lambda piece: piece[0])
     return pieces
+
+
+def contours(yaw: float = YAW, elev: float = ELEV, roll: float = -0.32) -> str:
+    """Follow the strip lengthwise. A half twist joins each line to its opposite."""
+    view = projection(yaw, elev)
+    cr, sr = math.cos(roll), math.sin(roll)
+    step = 2 * math.pi / 12
+
+    def point(u: float, v: float) -> complex:
+        x, y, _ = view(u, v)
+        return complex(x, -y) * complex(cr, sr)
+
+    extent = [point(i * math.pi / 90, v) for i in range(180) for v in (-HALF, HALF)]
+    xs, ys = [p.real for p in extent], [p.imag for p in extent]
+    centre = complex(max(xs) + min(xs), max(ys) + min(ys)) / 2
+    scale = min(448 / (max(xs) - min(xs)), 306 / (max(ys) - min(ys)))
+
+    def xy(p: complex) -> str:
+        p = complex(250, 170) + scale * (p - centre)
+        return f"{p.real:.1f} {p.imag:.1f}"
+
+    paths = []
+    for k in range(-21, 22):
+        v = HALF * k / 21
+        # Cubic segments with matching tangents keep the curves smooth at any scale.
+        path = "M" + xy(point(0, v)) + "C"
+        for i in range(13):
+            u = step * i
+            p = point(u, v)
+            tangent = (point(u + 0.001, v) - point(u - 0.001, v)) * (step / 0.006)
+            if i:
+                path += xy(p - tangent) + " " + xy(p) + " "
+            if i < 12:
+                path += xy(p + tangent) + " "
+        paths.append(f'<path d="{path.strip()}"/>')
+    return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 340" fill="none">
+<style>
+@media (max-width: 350px) { path:nth-child(even) { display: none } path { stroke-width: 1.6 } }
+@media (max-width: 205px) { path:not(:nth-child(3n+1)) { display: none } path:nth-child(3n+1) { display: inline; stroke-width: 2 } }
+</style>
+<defs>
+<linearGradient id="ink" x2=".85" y2=".55">
+<stop stop-color="#24347b"/><stop offset=".55" stop-color="#576fe6"/><stop offset="1" stop-color="#2a388a"/>
+</linearGradient>
+</defs>
+<g stroke="url(#ink)" stroke-width="1.1" stroke-linecap="round">
+""" + "\n".join(paths) + "\n</g>\n</svg>\n"
 
 
 def box() -> Tuple[float, float]:
@@ -154,7 +208,7 @@ def write_pngs() -> None:
 
     site = yaml.safe_load((ROOT / "content" / "site.yml").read_text(encoding="utf-8"))
     person = site["person"]
-    role = ", ".join(part for part in (person.get("role"), person.get("org")) if part)
+    role = "<br>".join(html.escape(part) for part in (person.get("role"), person.get("org")) if part)
     head = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
     shoot(head + "<style>html, body { margin: 0; } svg { display: block; }</style>" + favicon(corner=0, size=180),
           "touch", 180, "svg", IMG / "apple-touch-icon.png")
@@ -162,11 +216,13 @@ def write_pngs() -> None:
     card = f"""{head}<style>
 @font-face {{ font-family: "Source Sans 3"; src: url("{font}") format("woff2"); font-weight: 200 900; }}
 html, body {{ margin: 0; }}
-.card {{ display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; width: 1200px; height: 630px; padding: 64px 80px 76px; background: {SURFACE}; color: {INK}; font-family: "Source Sans 3", Arial, sans-serif; }}
-.card svg {{ display: block; width: auto; height: 132px; align-self: flex-start; margin-left: -8px; }}
-.name {{ margin: 0; font-size: 104px; font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; }}
-.role {{ margin: 18px 0 0; color: {ACCENT}; font-size: 42px; font-weight: 500; line-height: 1.25; }}
-</style><div class="card">{svg()}<div><p class="name">{person["name"]}</p><p class="role">{role}</p></div></div>"""
+.card {{ width: 1200px; height: 630px; padding: 56px 64px; box-sizing: border-box; background: {PAPER}; color: {INK}; }}
+.spread {{ height: 100%; display: grid; grid-template-columns: 60% 40%; align-items: center; }}
+.name {{ margin: 0; font: 600 76px/1.12 "Source Sans 3", sans-serif; letter-spacing: -0.032em; }}
+.role {{ margin: 28px 0 0; color: {ACCENT}; font: 500 36px/1.25 "Source Sans 3", sans-serif; }}
+.spread svg {{ width: 100%; }}
+</style><div class="card"><div class="spread"><div><p class="name">{html.escape(person["name"])}</p>
+<p class="role">{role}</p></div>{contours()}</div></div>"""
     shoot(card, "social-card", 1200, ".card", IMG / "social-card.png")
 
 
@@ -176,9 +232,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     width, height = box()
     (IMG / "logo.svg").write_text(svg() + "\n", encoding="utf-8")
+    (IMG / "contours.svg").write_text(contours(), encoding="utf-8")
     (IMG / "favicon.svg").write_text(favicon(), encoding="utf-8")
     write_macro()
-    print(f"logo: {width} x {height} units, {SEGMENTS} pieces -> logo.svg, favicon.svg, macros.html")
+    print(f"logo: {width} x {height} units, {SEGMENTS} pieces -> logo.svg, contours.svg, favicon.svg, macros.html")
     if args.png:
         write_pngs()
         print("logo: apple-touch-icon.png and social-card.png rendered")

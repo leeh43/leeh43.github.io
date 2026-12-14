@@ -9,7 +9,11 @@
   text: "At NeurIPS 2026 in Sydney, December 7 to 10, where [Knowledge Transfer Scaling Laws for 3D Medical Imaging](https://arxiv.org/abs/2605.06859) is [on the program](https://neurips.cc/virtual/2026/poster/149904)."
 
 - date: "2026-11"   # Nov 30
-  text: "Our Video Intelligence team at Meta is hiring PhD research interns for 2027: [details in the hiring post](https://www.linkedin.com/posts/hl3003_research-scientist-intern-video-intelligence-activity-7533316447658409984-LC9b)."
+  text: "Our Video Intelligence team at Meta is [hiring PhD research interns for 2027](https://www.linkedin.com/posts/hl3003_research-scientist-intern-video-intelligence-activity-7533316447658409984-LC9b)."
+  details: >-
+    Projects cover recursive self-improvement, agentic video generation pipelines and benchmarking
+    for generative video. Internships last up to six months with a flexible start in 2027 in
+    Menlo Park, Bellevue or Singapore.
 
 - date: "2026-10"   # Oct 2
   text: "Released [ReVision3D](https://leeh43.github.io/ReVision3D/), a recursive self-improvement framework for 3D medical perception, with the [arXiv preprint](https://arxiv.org/abs/2609.32984) and the [code](https://github.com/leeh43/ReVision3D)."

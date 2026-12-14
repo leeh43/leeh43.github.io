@@ -19,20 +19,33 @@ make serve    # builds, then serves http://localhost:8000
 
 | To change | Edit |
 |---|---|
-| Name, bio, profile links, email, navigation, the callout on the home page | `content/site.yml` |
-| News | `content/news.yml` |
+| Name, introduction (`person.intro`), current work (`person.focus`), extra background (`person.bio`), profile links, email and navigation | `content/site.yml` |
+| News, including the hiring note and its expandable `details` | `content/news.yml` |
 | Publications | `content/publications.yml` |
 | CV page | `content/cv.yml` |
 | A blog post | `content/posts/<date>-<slug>.md` |
 | Portrait | Add a square photo as `content/assets/avatar.jpg` (800 px or larger). Without it the site shows a monogram |
 | Look and feel | `theme/static/css/site.css`, described in `docs/DESIGN.md` |
-| Logo | The numbers at the top of `tools/make_logo.py`, then `python tools/make_logo.py --png` |
+| Logo and the homepage Möbius drawing | The geometry in `tools/make_logo.py`, then `python tools/make_logo.py --png` |
 | A post's cover | `cover:` and `cover_alt:` in the post's front matter, with the image under `content/assets/posts/<slug>/` |
 
 To start a post yourself: `make post title="My title"`, write in the new Markdown file, then
 `make serve DRAFTS=1`. A new post starts as `draft: true` and is left out of the normal build
 until you set `draft: false`. Posts support headings, code with highlighting, tables, footnotes, images with
 captions, maths (`math: true`) and a BibTeX block. The full format is in `docs/SPEC.md`, section 5.5.
+
+For an animated figure, see the first table in
+`content/posts/2026-10-02-revision3d-self-improvement.md`. Each row describes one version.
+The letters in `data-states` give each item's outcome in the same order across versions.
+The chart checks these against the row totals before drawing. `data-groups` sets the
+rings from outside in. Use `data-group-note` on the figure to explain the order. Keep the regular cover for
+readers with JavaScript off. To preview a board on the homepage, set `data-cover` on its
+first table and put the post first in `home.featured` in `content/site.yml`.
+
+A short `data-story` on a board row or bar chart column header explains each stage as
+it plays. For an illustrated process, see the `sequence` figure in
+`content/posts/2026-07-02-measuring-the-right-signal.md`. Include a meaningful table
+and caption so the explanation also works without JavaScript.
 
 ## Use the agent team
 
@@ -44,15 +57,19 @@ specialised agents and ends with a report.
 | `/new-post <notes>` | A writer drafts a post from your notes, a fact-checker and an editor review it side by side, the writer revises, and a reviewer checks the built page. The post stays `draft: true` until you change it |
 | `/update-site <change>` | The content editor makes the change (for example "add news: our paper was accepted at ...", "add this paper: ...", "update my bio to ..."), and a fact-checker verifies it |
 | `/site-review` | Three reviewers look at the built site (technical, visual, facts and privacy), each owning role fixes its findings, and a reviewer verifies the fixes |
-| `/site-design <direction>` | The designer runs a design pass, steered by your direction (for example "warmer accent colour, larger type in posts") |
+| `/site-design <direction>` | The art director studies your work and captures the current site. The designer implements the brief. An independent reviewer checks the result and verifies any fixes. |
 | `/build-site` | Regenerates everything from `sources/`: engine and content, then design, then review |
 
 You can also ask for one role directly, for example "use the content-editor to add my new paper".
 
-How it is put together:
+For example, run `/site-design Make long research posts easier to read on a phone`. The team
+keeps its initial screenshots in `.shots/design-before/` and the new views in `.shots/`.
+It checks that the design reflects the research, preserves figure controls and works without
+JavaScript. After one round of visual fixes and verification, it reports any remaining issues
+or changes that need another role.
 
-- `.claude/agents/` holds the six role charters: site-engineer, site-designer, content-editor,
-  blog-writer, fact-checker and site-reviewer.
+- `.claude/agents/` holds the seven role charters for site-engineer, site-art-director,
+  site-designer, content-editor, blog-writer, fact-checker and site-reviewer.
 - `.claude/workflows/` holds the workflows behind the commands above.
 - `CLAUDE.md` holds the rules every agent follows. The two that matter most: facts come only
   from `sources/` or from what you say in the request, and nothing private is published.

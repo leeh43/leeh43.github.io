@@ -31,7 +31,7 @@ It must read well on a phone, load without JavaScript, and be easy for the owner
 `DRAFTS=1` works with `build`, `serve`, `check` and `shots`, so a draft post can be validated and
 screenshotted before it is published.
 
-`tools/shots.py` also accepts `--url <any URL> --out <dir>` so a role can screenshot a reference site.
+Use `tools/shots.py --out .shots/design-before` to keep a local baseline for visual review.
 
 ## 3. Repository layout and ownership
 
@@ -97,10 +97,13 @@ person:
   email: name@example.com             # optional; always rendered obfuscated (see 7.4)
   avatar: assets/avatar.jpg           # optional; path under content/. Missing file means monogram
   pub_names: ["H. H. Lee", "HH Lee"]  # author-name forms to emphasise in publication lists
-  bio: |                              # Markdown, two or three short paragraphs, first person
+  intro: |                            # optional Markdown, shown in place of the affiliation rows
+    ...
+  focus: My current project.          # optional plain-text paragraph closing the introduction
+  bio: |                              # Markdown, extra background in the profile disclosure
     ...
   interests: [Scaling Laws, Evaluations]   # optional short labels
-  affiliations:                       # one to three rows under the portrait
+  affiliations:                       # one to three rows, required only when intro is absent
     - name: Meta Superintelligence Labs
       detail: Research Scientist
       url: https://example.com        # optional
@@ -109,12 +112,12 @@ person:
       icon: scholar
       url: https://example.com        # for icon: email use the literal value "email"
 home:
-  featured: [slug-one, slug-two]      # optional: post slugs for the cards, in order (first is the large card)
-  posts_featured: 3                   # number of cards. Without `featured`: posts with featured: true, newest first, then newest
-  posts_listed: 6                     # rows in the dated list under the cards
-  publications: 6                     # selected publications shown
-  news: 8                             # news items shown
-  callout:                            # optional box beside the news
+  featured: [slug-one]                # optional ordered list of highlighted posts
+  posts_featured: 1                   # without `featured`, promote posts marked featured, newest first, then newest
+  posts_listed: 3                     # dated links after the highlighted posts
+  publications: 3                     # selected publications shown
+  news: 3                             # news items shown
+  callout:                            # optional note with the news
     title: Hiring
     body: |                           # Markdown
       ...
@@ -125,7 +128,7 @@ nav:                                  # header order; href is relative to the si
   - {label: Blog, href: "blog/"}
   - {label: Publications, href: "publications/"}
   - {label: News, href: "news/"}
-  - {label: CV, href: "cv/", cta: true}   # at most one item is the pill
+  - {label: CV, href: "cv/", cta: true}   # at most one featured link
 ```
 
 ### 5.2 `content/news.yml`
@@ -135,6 +138,7 @@ A list, newest first. The build sorts by date anyway.
 ```yaml
 - date: "2026-09"        # "YYYY-MM" or "YYYY-MM-DD", quoted
   text: Inline Markdown, one sentence, with [links](https://example.com).
+  details: Optional inline Markdown shown when the reader expands this item.
 ```
 
 Month-level dates display as "Sep 2026", day-level dates as "Sep 25, 2026".
@@ -193,7 +197,7 @@ date: 2026-05-11
 description: The standfirst. One or two sentences. Also the meta description and feed summary.
 tags: [scaling-laws, medical-imaging]   # optional
 featured: true                          # optional
-cover: assets/posts/<slug>/cover.svg    # optional; path under content/
+cover: assets/posts/<slug>/cover.svg    # optional; path under content/. Shown on cards and in link previews, not in the post
 cover_alt: What the cover shows         # required when cover is set
 links:                                  # optional row under the title and on the blog index
   - {label: Paper, url: https://example.com}
@@ -213,28 +217,96 @@ An image written as `![Alt text](assets/posts/<slug>/fig.png "Caption")` becomes
 a `<figcaption>`; image paths are relative to `content/`. With `math: true`, `$...$` and `$$...$$`
 are protected from Markdown and rendered by KaTeX.
 
+**Sections and figures.** A post's sections are numbered findings (`## 1. ...`); a closing section
+may go without a number. Figures are numbered in their captions ("Figure 1. ...") and are referred
+to by number in the text.
+
+**Figures with data.** A chart is written as its data: a table inside a `figure.poster`, in raw
+HTML with no blank lines inside. `theme/static/js/figures.js` draws the chart from the table,
+shows the value of the mark under the pointer, and keeps the table one click away. Without the
+script the table is the figure.
+
+```html
+<figure class="poster" id="fig-name" data-figure="KIND" data-dek="One sentence under the title.">
+<div class="poster__data">
+<table>
+<caption>The chart's title: what it shows</caption>
+<thead><tr><th>Row heading</th><th>Column A</th><th>Column B</th></tr></thead>
+<tbody>
+<tr><th>Row 1</th><td>0.90</td><td>0.91</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption>Figure 1. What is measured, on what, and where the numbers come from.</figcaption>
+</figure>
+```
+
+| `data-figure` | Table | Drawn as |
+|---|---|---|
+| `matrix` | rows against columns, one number in each cell (`data-row-label`, `data-col-label`) | a heat map; pointing at a cell also marks the cell the other way round |
+| `bars` | one number for each row (`data-unit`); several columns are stages; `data-main` on the row to pick out | bars from zero, or dots when the scale does not start at zero (`data-min`, or `data-span` for a window of that width around the values of each stage) |
+| `pairs` | two numbers for each row, before and after (`data-min`, `data-max`) | two dots on one scale |
+| `strip` | many rows measured in the same columns, as percentages; `data-main` on the row to pick out (`data-others`, `data-axis`) | a dot for every row in every column |
+| `shares` | each row a whole split into the columns, as percentages | one segmented bar for each row |
+| `sequence` | ordered rows with a step name, participant and description | a path that traces an exchange, with the current step explained below |
+| `board` | one row for each stage, one column for each state from least to most, the cells the counts; `data-states` on a row gives the state of every unit as one letter (`a` for the first column), `data-groups` on the table names the groups (`name:count\|name:count`) and `data-values` gives a number for each unit (`data-unit`, `data-item`, `data-value-unit`) | one mark for each unit, which keeps its place from stage to stage: a grey point, a ring, a full dot |
+
+**Stages.** A figure whose kind has stages (`bars` with several columns, `board`, `sequence`) plays through
+them by itself while it is in view, with a play and pause button and one button for each stage
+(`data-stage` names what a stage is, for example "Budget"). It waits while the pointer is on
+it, stops for good when the reader picks a stage, and never moves for a reader who asks for
+reduced motion: that reader, and a screenshot, see the stage the figure rests on (`data-rest`,
+counted from 1; the last stage when it is left out).
+
+To explain a change while it plays, put a short `data-story` sentence on a board's
+`<tr>` or a staged bar chart's column header. The sentence shares the chart's readout
+with the selected value. Keep the source numbers and main finding in the table and caption.
+
+**The lead figure.** A post may open with one figure in stages, before its first paragraph:
+`<figure class="poster poster--lead" ...>`. It shows the post's main result. Its caption has no
+number, and the numbered figures of the text start at Figure 1 after it. A cell may add a note
+in brackets after its number, as the source prints it: "0.0712 (+58%)".
+
+Several tables in one figure, each with `data-name`, become a switch between them. Every number
+in a table is copied from its source (a table of the paper, a labelled value in a figure, the
+project page's data) and the caption names that source. A number is never read off the geometry
+of a plot, estimated or interpolated.
+
+A board opens with one mark per item in concentric rings and the current total at the centre.
+Readers can switch to a horizontal view by group or the original table. An optional
+`data-group-note` on the figure explains the ring order. A row may set `data-label` for a short
+button label. On the first table of a lead board, `data-cover="Project name"` also enables
+an animated preview when the post is the first featured card. The preview uses that table
+and keeps the regular cover as its fallback. Posts can give long headings a shorter contents
+label with `## Heading {data-toc-label="Short label"}`.
+
 ## 6. Pages
 
 ### Home
-1. **Hero**: name, bio, portrait or monogram, profile links, affiliations, interests.
-2. **Blog**: `posts_featured` cards (title, date, description; cover image, or a typographic
-   cover made from the title when there is none), then `posts_listed` rows of date and title.
-   Link to all posts.
-3. **Selected publications**: title, authors with the owner emphasised, venue and year, note,
-   summary, links. Link to all publications.
-4. **News** with the optional callout beside it on wide screens. Link to all news.
+1. The opening pairs a name and portrait or monogram with a first-person introduction.
+   Use two short paragraphs for background and selected work. The current focus follows
+   as a third paragraph. Sites without `intro` show the affiliation rows before the focus.
+   A native disclosure beside the profile links opens additional background, location
+   and interests in place, even without JavaScript.
+2. Writing leads with the first of the `posts_featured` entries. Each includes its title, date,
+   description and optional cover. The lead can show a live preview as described in section 5.5.
+   Follow these with `posts_listed` dated links and a link to all posts.
+3. Selected publications include title, authors with the owner emphasised, venue and year,
+   note, expandable summary, links and a link to all publications.
+4. News includes a link to all news and the optional callout.
 
 A section with no content is omitted, heading included.
 
 ### Blog index
-Page title and one-line lede, then every post newest first: date, title, description, link row
-("Read" first, then the post's `links`), tags.
+The page title and a short introduction precede the posts, newest first. Each entry includes
+its date, reading time, title, description, links (starting with "Read") and tags.
 
 ### Post
-Breadcrumb to the blog, date and reading time, title, standfirst (`description`), author row,
-link row, optional cover, body, citation block when `bibtex` is set, previous and next post links.
-A contents list built from the `##` headings shows when a post has three or more; on wide screens
-it sits in a sticky rail beside the text.
+The article opens with a link to the blog, date and reading time, title, standfirst
+(`description`) and author. Project links sit above the article alongside an expandable
+contents list when the post has at least three `##` headings. The text has a comfortable
+reading measure with room for wider figures, code and tables. The cover stays on listing
+pages. A citation block appears when `bibtex` is set, followed by previous and next links.
 
 ### Publications, News, CV
 Page title and lede, then the full list. Publications grouped by year. CV in the order:
@@ -257,10 +329,13 @@ heading levels; visible focus styles; text contrast of at least 4.5:1; meaningfu
 respects `prefers-reduced-motion`; `aria-current="page"` on the active navigation item.
 
 ### 7.3 JavaScript
-One small script, loaded with `defer`. It may only enhance: mobile navigation toggle, contents
-highlighting on posts, copy button for BibTeX, email reveal, and the motion of the mark in the
-header (it turns when the pointer comes near, never for a reader who asks for reduced motion).
-Every page is fully readable and navigable with JavaScript off.
+The shared script loads with `defer`. It handles mobile navigation, old links to `#about`,
+contents highlighting, copying BibTeX, email reveal and the header mark. The mark turns
+near a pointer when the reader allows motion.
+A second script, `figures.js`, draws the charts on posts with data and the optional board
+preview on the home page (5.5). A figure in stages plays by itself only while it is in view. It can be paused,
+and it stays still under `prefers-reduced-motion`. Every page is fully readable and navigable with
+JavaScript off.
 
 ### 7.4 Email
 The address never appears in the HTML source as plain text or as a `mailto:` link. Render it from

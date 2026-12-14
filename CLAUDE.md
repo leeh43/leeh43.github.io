@@ -58,6 +58,7 @@ Role charters are in `.claude/agents/`. Workflows are in `.claude/workflows/` an
 | Role | Owns |
 |---|---|
 | `site-engineer` | Build, templates' logic, scripts, checks, deploy config |
+| `site-art-director` | Read-only design brief grounded in the owner's work and a local visual baseline |
 | `site-designer` | Visual system: CSS, fonts, marks, template markup for presentation, `docs/DESIGN.md` |
 | `content-editor` | `content/*.yml`: bio, news, publications, CV |
 | `blog-writer` | `content/posts/` |
@@ -69,5 +70,5 @@ Role charters are in `.claude/agents/`. Workflows are in `.claude/workflows/` an
 | `/new-post <notes>` | Draft, fact-check, edit and verify a blog post from the owner's notes |
 | `/update-site <change>` | Change content: add news or a paper, edit the bio or CV |
 | `/site-review` | Review the built site through three lenses and fix what is found |
-| `/site-design <direction>` | Run a design pass, optionally steered by a direction |
+| `/site-design <direction>` | Run art direction, implementation, independent visual review and a fix and verification round when needed |
 | `/build-site` | Regenerate everything from `sources/`: foundation, design, review |

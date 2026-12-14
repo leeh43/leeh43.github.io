@@ -1,5 +1,5 @@
 /*
-  The site's one script (SPEC 7.3). It only enhances: every page reads and navigates without it.
+  Shared page interactions (SPEC 7.3). Every page reads and navigates without this script.
   Elements are found by data attributes, never by class, so the markup can be restyled freely.
 */
 (function () {
@@ -7,6 +7,16 @@
 
   var doc = document;
   doc.documentElement.classList.add("js");
+
+  /* Older profile links point at the full biography. */
+  var bio = doc.getElementById("about");
+  if (bio) {
+    var openBio = function () {
+      if (window.location.hash === "#about") { bio.open = true; }
+    };
+    window.addEventListener("hashchange", openBio);
+    openBio();
+  }
 
   /* 1. Mobile navigation toggle: [data-nav-toggle] controls the list named by aria-controls.
         The button is hidden in the HTML, so without this script the list is simply open. */

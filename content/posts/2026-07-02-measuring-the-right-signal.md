@@ -3,6 +3,8 @@ title: Progress depends on measuring the right signal
 date: 2026-07-02
 description: "Before scaling a model, measure the signal that matters: how data domains transfer, how much steering an agent needs, whether a benchmark score holds up."
 tags: [evaluation, coding-agents, health-ai, scaling-laws]
+cover: assets/posts/measuring-the-right-signal/cover.svg
+cover_alt: Indigo waves cross on a dotted grid, with one peak marked in orange.
 featured: true
 links:
   - {label: SWE-Together paper, url: https://arxiv.org/abs/2606.29957}
@@ -26,7 +28,7 @@ A theme I keep coming back to across my recent work, from [medical scaling laws]
 
 The three projects sit in different fields: pretraining data for medical imaging, coding agents, and health AI benchmarks. Each one asks what the right signal is in its own field.
 
-## For pretraining data, the signal is how domains scale and transfer
+## 1. For pretraining data, the signal is how domains scale and transfer {data-toc-label="Pretraining data"}
 
 For scaling laws, the question is how different data domains scale, transfer, and deserve allocation.
 
@@ -36,7 +38,7 @@ Current mixture strategies remain largely heuristic. One example is data-proport
 
 What we measured instead is how each domain behaves. Different domains scale at variable rates during pretraining, and knowledge transfer between them is strongly asymmetric: training on one domain can substantially improve another, but the reverse may be much weaker. Both follow predictable power-law trends, so the allocation can be solved as an optimization problem. Transfer-aware allocation outperforms data-proportional sampling by up to 58%.
 
-## For coding agents, the signal includes how much steering was needed
+## 2. For coding agents, the signal includes how much steering was needed {data-toc-label="Coding agents"}
 
 SWE-Together, which I co-authored, is a benchmark for evaluating coding agents in realistic multi-turn user interactions. Multi-turn means the user and the agent go back and forth several times within one task.
 
@@ -46,11 +48,30 @@ So the signal is not only whether the final patch passes, but also how much user
 
 [The benchmark](https://togetherbench.com) is reconstructed from real user-agent coding sessions. It has 109 repository-level tasks, curated from 11,260 recorded sessions by selecting those with recoverable repository states, clear user goals, and observable outcomes. To replay an interaction with a different agent, a reactive user simulator built on a large language model (LLM) preserves the original user's intents and provides feedback when the agent's progress requires it.
 
-Each agent is then measured on two things: final repository correctness, and the number of corrective feedback turns required during the interaction. In experiments with frontier coding agents, stronger agents generally achieve higher final success rates while requiring fewer interventions.
+Figure 1 shows where the two measurements come from. We check the final state of the repository and count how often the user had to correct the agent along the way.
+
+<figure class="poster" id="fig-feedback" data-figure="sequence" data-stage="Step">
+<div class="poster__data">
+<table>
+<caption>Where user feedback enters a coding task</caption>
+<thead><tr><th>Step</th><th>Who</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><th>Request</th><td>User</td><td>The simulated user gives the agent a task based on the original session.</td></tr>
+<tr><th>First edit</th><td>Agent</td><td>The agent changes the code. In this example, the change misses part of the request.</td></tr>
+<tr><th>Correction</th><td>User</td><td>The user points out the omission. This intervention counts as a corrective feedback turn.</td></tr>
+<tr><th>Revision</th><td>Agent</td><td>The agent revises the code. The user can intervene again if necessary.</td></tr>
+<tr><th>Check</th><td>Evaluator</td><td>The evaluator checks the final repository. A correct result alone would hide the earlier intervention.</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption>Figure 1. An illustrative exchange in <a href="https://togetherbench.com">SWE-Together</a>. The number of corrections varies from task to task.</figcaption>
+</figure>
+
+In experiments with frontier coding agents, stronger agents generally achieve higher final success rates while requiring fewer interventions.
 
 That moves evaluation closer to how people actually use coding agents: iterative, collaborative, and intent-driven.
 
-## For health AI, benchmark accuracy is not enough
+## 3. For health AI, benchmark accuracy is not enough {data-toc-label="Health AI"}
 
 For health AI, the bar is even higher: benchmark accuracy is not enough. We need evaluations that stress-test robustness, reasoning fidelity, shortcut behavior, and real-world readiness.
 
@@ -62,7 +83,7 @@ Answering correctly without the key input is what shortcut behavior looks like: 
 
 Using clinician-guided rubrics, the paper also shows that popular health benchmarks vary widely in what they truly measure. The result is a considerable gap between benchmark performance and the robustness evidence needed to support claims about multimodal medical reasoning in health applications.
 
-## Measure first, then scale
+## Measure first, then scale {data-toc-label="Takeaways"}
 
 One thought connects these projects: before we scale models, we need better measurement of the signal that actually matters.
 

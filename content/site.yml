@@ -6,8 +6,8 @@ site:
   url: https://leeh43.github.io
   title: Peter Lee
   description: >-
-    Ho Hin (Peter) Lee, Research Scientist at Meta Superintelligence Labs: research and writing
-    on multimodal pretraining, scaling laws, evaluation and medical AI.
+    I’m Ho Hin (Peter) Lee, a Research Scientist at Meta Superintelligence Labs.
+    I study recursive self-improvement in medical imaging and video generation.
   language: en
 
 person:
@@ -18,45 +18,31 @@ person:
   org: Meta Superintelligence Labs
   location: Bellevue, WA
   email: peterlee1007@gmail.com        # rendered obfuscated, never as plain text or a mailto link
-  # TODO(owner): add a portrait as content/assets/avatar.jpg. Until the file exists the monogram is shown.
   avatar: assets/avatar.jpg
   pub_names: ["H. H. Lee", "HH Lee", "Ho Hin Lee"]
+  intro: |
+    I'm a Research Scientist at Meta Superintelligence Labs and an Adjoint Assistant Professor
+    at [Vanderbilt University](https://www.vanderbilt.edu/). I earned my Ph.D. in Computer Science
+    at Vanderbilt, advised by [Professor Bennett Landman](https://my.vanderbilt.edu/masi/people/bennett-landman-ph-d/).
+    I received my master's from Columbia University and my bachelor's from
+    [The Chinese University of Hong Kong](https://www.cuhk.edu.hk/english/index.html).
+    Before Meta, I was an applied scientist at
+    [Microsoft Research](https://www.microsoft.com/en-us/research/) and Microsoft Health AI.
+
+    I led [ReVision3D](https://leeh43.github.io/ReVision3D/), which helps AI agents learn from
+    missed lesions on CT scans. I'm the first author of a [NeurIPS 2026 paper](https://arxiv.org/abs/2605.06859)
+    on scaling laws for 3D medical imaging.
+  focus: I now study recursive self-improvement (RSI) in medical imaging and video generation.
   bio: |
-    I am a Research Scientist at Meta Superintelligence Labs and an Adjoint Assistant Professor
-    at [Vanderbilt University](https://www.vanderbilt.edu/). I received my Ph.D. in Computer
-    Science from Vanderbilt, advised by
-    [Professor Bennett Landman](https://my.vanderbilt.edu/masi/people/bennett-landman-ph-d/), my
-    master's degree from Columbia University, and my bachelor's from
-    [The Chinese University of Hong Kong](https://www.cuhk.edu.hk/english/index.html). Before
-    Meta, I was an applied scientist at
-    [Microsoft Research](https://www.microsoft.com/en-us/research/) and Microsoft Health AI, and
-    I interned at Siemens Corporate Technology.
+    At Meta, I worked on the pretraining data mixture for the core model behind
+    [Muse Spark](https://ai.meta.com/blog/introducing-muse-spark-msl/). At Microsoft, I proposed the
+    formulation behind [BiomedParse](https://doi.org/10.1038/s41592-024-02499-w) (Nature Methods)
+    and led its Azure deployment. Earlier, I interned at Siemens Corporate Technology, where
+    I worked on real-time ultrasound probe detection.
 
-    I led [ReVision3D](https://leeh43.github.io/ReVision3D/), a recursive self-improvement
-    framework for 3D medical perception. I am the first author of
-    [Knowledge Transfer Scaling Laws for 3D Medical Imaging](https://arxiv.org/abs/2605.06859)
-    (NeurIPS 2026), which extends scaling laws to CT, MRI and PET. At Meta, I worked on the
-    pretraining data mixture for the core model behind
-    [Muse Spark](https://ai.meta.com/blog/introducing-muse-spark-msl/). At Microsoft, I proposed
-    the formulation behind [BiomedParse](https://doi.org/10.1038/s41592-024-02499-w) (Nature
-    Methods) and led its Azure deployment. My earlier work on large-kernel 3D convolutions
-    includes [3D UX-Net](https://arxiv.org/abs/2209.15076) (ICLR 2023) and
+    My work on large-kernel 3D convolutions includes
+    [3D UX-Net](https://arxiv.org/abs/2209.15076) (ICLR 2023) and
     [Rep3D](https://arxiv.org/abs/2505.19603) (ICML 2026).
-
-    I am currently working on self-improving agents for medical imaging and video generation.
-  interests:
-    - Multi-Modal Perception
-    - Scaling Laws
-    - Data Mixtures
-    - Evaluations
-    - World Models
-    - Self-Improving Agents
-  affiliations:
-    - name: Meta Superintelligence Labs
-      detail: Research Scientist
-    - name: Vanderbilt University
-      detail: Adjoint Assistant Professor
-      url: https://www.vanderbilt.edu/
   links:
     - label: Google Scholar
       icon: scholar
@@ -75,28 +61,16 @@ person:
       url: cv/                         # the CV page of this site; there is no public PDF yet
 
 home:
-  # Posts shown as cards on the home page, in this order. The first is the large card.
+  # Lead with one illustration. Other posts appear as dated links.
   featured:
-    - knowledge-transfer-scaling-laws
     - revision3d-self-improvement
-    - measuring-the-right-signal
-  posts_featured: 3
-  posts_listed: 6
+  posts_featured: 1
+  posts_listed: 3
   # The home page shows this many of the entries marked `selected: true` in publications.yml,
   # counted from the top of that file. More are marked than shown: a comment in that file marks
   # where the list is cut. Raise the number to show them all.
-  publications: 6
-  news: 8
-  callout:
-    title: Hiring PhD research interns for 2027
-    body: |
-      Our Video Intelligence team at Meta is looking for PhD research interns in 2027 to work on
-      recursive self-improvement, agentic video generation pipelines, and benchmarking for
-      generative video. Internships run up to 6 months with a flexible start in 2027, in Menlo
-      Park, Bellevue or Singapore.
-    links:
-      - label: Read the hiring post
-        url: https://www.linkedin.com/posts/hl3003_research-scientist-intern-video-intelligence-activity-7533316447658409984-LC9b
+  publications: 3
+  news: 3
 
 nav:
   - {label: Home, href: ""}

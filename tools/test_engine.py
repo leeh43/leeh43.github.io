@@ -216,6 +216,51 @@ class BuildOutput(Workspace):
         self.assertEqual(re.findall(r"<script[^>]*\bsrc=[^>]*>", self.read("index.html")),
                          [re.search(r'<script defer src="assets/js/site\.js\?v=\w+">', self.read("index.html")).group()])
 
+    def test_lead_board_shares_only_its_first_table_with_the_featured_card(self) -> None:
+        content = self.content()
+        path = content / "posts/2026-03-02-tide-tables-from-scratch.md"
+        board = """<figure class="poster poster--lead" data-figure="board" id="fig-buoys" data-unit="buoys">
+<div class="poster__data">
+<table data-cover="Harbour" data-name="East">
+<caption>Buoys working</caption>
+<thead><tr><th>Day</th><th>Dark</th><th>Lit</th></tr></thead>
+<tbody>
+<tr data-states="aba"><th>Monday</th><td>2</td><td>1</td></tr>
+<tr data-states="abb"><th>Tuesday</th><td>1</td><td>2</td></tr>
+</tbody>
+</table>
+<table data-name="West"><caption>West buoys</caption></table>
+</div>
+<figcaption>Counts at sunset.</figcaption>
+</figure>
+
+"""
+        edit(path, "The harbour office", board + "The harbour office")
+        site = self.built(content)
+        self.assertIn("figures.js?v=", self.read(TIDE, site))
+        self.assertNotIn("figures.js", self.read("index.html", site))  # still a side card
+        edit(content / "site.yml", "[calibrating-with-a-bucket, tide-tables-from-scratch,",
+             "[tide-tables-from-scratch, calibrating-with-a-bucket,")
+        site = self.built(content)
+        home = self.read("index.html", site)
+        self.assertIn('defer src="assets/js/figures.js?v=', home)
+        self.assertIn('class="poster poster--preview" data-figure="board" data-unit="buoys" hidden', home)
+        self.assertIn('data-states="abb"', home)
+        self.assertIn("tide-tables-from-scratch/cover.svg", home)
+        for text in ("fig-buoys", "West buoys", "Counts at sunset."):
+            self.assertIn(text, self.read(TIDE, site))
+            self.assertNotIn(text, home)
+        self.assertNotIn("figures.js", self.read("blog/index.html", site))
+        self.assertChecks(site)
+
+    def test_short_contents_labels_keep_the_original_heading_and_anchor(self) -> None:
+        content = self.content()
+        edit(content / "posts/2026-03-02-tide-tables-from-scratch.md", "## The model",
+             '## The model {data-toc-label="Tides"}')
+        post = self.read(TIDE, self.built(content))
+        self.assertIn('<li><a href="#the-model">Tides</a></li>', post)
+        self.assertIn('<h2 id="the-model">The model</h2>', post)
+
     def test_images_get_figures_captions_sizes_and_lazy_loading(self) -> None:
         post = self.read(TIDE)
         self.assertIn('<figure class="figure">\n<img alt="The tide gauge at low water, with the staff exposed down to the two metre mark" '
@@ -223,8 +268,11 @@ class BuildOutput(Workspace):
         self.assertIn('<figcaption>The gauge at low water. The staff is read by eye <em>and</em> by a pressure sensor, '
                       '<a href="../reading-a-wet-staff/">as described here</a>.</figcaption>', post)
         self.assertIn('alt="The same gauge, smaller" width="240" height="135" loading="lazy" decoding="async">', post)
-        self.assertIn('cover.svg" alt="Three overlapping wave lines of different lengths on a pale background" width="1200" height="630"', post)
-        self.assertIn('cover.jpg" alt="A striped measuring staff standing in dark water" width="1200" height="630"', self.read(STAFF))
+        # A cover is for the cards and the link preview. The post itself shows its figures in the text.
+        home = self.read("index.html")
+        self.assertIn('cover.svg" alt="Three overlapping wave lines of different lengths on a pale background" width="1200" height="630"', home)
+        self.assertIn('cover.jpg" alt="A striped measuring staff standing in dark water" width="1200" height="630"', home)
+        self.assertNotIn("cover.svg", post)
         self.assertIn('src="assets/avatar.png" alt="Portrait of Ines Marlow" width="400" height="400"', self.read("index.html"))
 
     def test_code_tables_and_footnotes(self) -> None:
@@ -240,6 +288,8 @@ class BuildOutput(Workspace):
 
     def test_the_contents_list_needs_three_sections(self) -> None:
         post = self.read(TIDE)
+        self.assertIn('<details class="toc">', post)
+        self.assertIn('<summary id="toc-title">Contents</summary>', post)
         self.assertEqual(re.findall(r'<li><a href="#([\w-]+)">', post.split("data-toc")[1].split("</nav>")[0]),
                          ["the-model", "fitting", "results", "what-it-does-not-do"])
         self.assertNotIn("data-toc", self.read(QUIET))
@@ -266,13 +316,43 @@ class BuildOutput(Workspace):
         self.assertIn('<a class="site-nav__link" href="../" aria-current="true">Blog</a>', post)
         self.assertNotIn('<ul class="link-row post__links">', self.read(QUIET))  # a post without links has no link row
 
+    def test_home_introduction_and_biography(self) -> None:
+        home = self.read("index.html")
+        self.assertNotIn('class="hero__focus"', home)
+        self.assertIn('<details class="about" id="about">', home)
+        self.assertLess(home.index('id="about"'), home.index('id="home-blog-title"'))
+        bio = home.split('id="about"')[1].split('</details>')[0]
+        for item in ('<summary>About me</summary>', 'I measure tides.', 'Port Aven', 'Tidal harmonics'):
+            self.assertIn(item, bio)
+        content = self.content()
+        edit(content / "site.yml", "  bio: |", "  focus: I study tides & water levels.\n  bio: |")
+        home = self.read("index.html", self.built(content))
+        self.assertIn('<p class="hero__focus">I study tides &amp; water levels.</p>', home)
+        self.assertEqual(home.count("I study tides"), 1)
+
+    def test_home_prose_introduction_replaces_affiliation_rows(self) -> None:
+        content = self.content()
+        path = content / "site.yml"
+        text = re.sub(r"  affiliations:.*?(?=^  links:)", "", path.read_text(encoding="utf-8"), flags=re.S | re.M)
+        path.write_text(text.replace("  bio: |", "  intro: |\n    I work at Port Aven.\n\n"
+                                    "    I write [field notes](blog/).\n  focus: I study tides.\n  bio: |"),
+                        encoding="utf-8")
+        site = self.built(content)
+        opening, details = self.read("index.html", site).split('<details class="about" id="about">')
+        intro = opening.split('<div class="hero__intro">')[1]
+        self.assertNotIn('class="affiliations"', intro)
+        self.assertEqual(re.findall(r"<p[^>]*>(.*?)</p>", intro),
+                         ["I work at Port Aven.", 'I write <a href="blog/">field notes</a>.', "I study tides."])
+        self.assertIn("I measure tides.", details)
+        self.assertChecks(site)
+
     def test_home_page_lists(self) -> None:
         home = self.read("index.html")
         # The cards are the posts of home.featured, in that order. Rows are the posts that are not a card.
         self.assertEqual(self.cards(home), ["calibrating-with-a-bucket", "tide-tables-from-scratch", "reading-a-wet-staff"])
         self.assertEqual(self.rows(home), ["a-quiet-week-at-the-gauge", "why-i-log-everything-twice"])
         self.assertEqual(re.findall(r'<article class="post-card( post-card--lead)?">', home), [" post-card--lead", "", ""])
-        # A typographic cover is an empty panel: the card's heading is laid over it, so the title is in the page once.
+        # The typographic entry leaves the cover empty and gives the heading the full row.
         self.assertIn('<div class="post-card__cover post-card__cover--type" aria-hidden="true"></div>', home)
         self.assertEqual(home.count('<li class="pub pub--selected"'), 4)
         self.assertLess(home.index("Tide Tables from a Single Gauge"), home.index("Logging Everything Twice"))
@@ -282,6 +362,17 @@ class BuildOutput(Workspace):
         self.assertEqual(self.read("news/index.html").count('<li class="news-item">'), 11)
         self.assertIn('<aside class="callout"', home)
         self.assertIn('<a class="profile-link" href="cv/">', home)  # a profile link into the site
+
+    def test_expandable_news_preserves_inline_markdown(self) -> None:
+        content = self.content()
+        edit(content / "news.yml", '- date: "2026-03-20"', '- date: "2026-03-20"\n  details: More *observations* at [the station](cv/).')
+        site = self.built(content)
+        for path, href in (("index.html", "cv/"), ("news/index.html", "../cv/")):
+            page = self.read(path, site)
+            self.assertEqual(page.count('<details class="news-item__details">'), 1)
+            details = page.split('<details class="news-item__details">')[1].split("</details>")[0]
+            self.assertIn('<summary>Details</summary>', details)
+            self.assertIn(f'More <em>observations</em> at <a href="{href}">the station</a>.', details)
 
     def test_home_cards_without_a_featured_list(self) -> None:
         content = self.content()
@@ -467,7 +558,8 @@ class EdgeCases(Workspace):
         for gone in ("home-news", "callout", "Selected publications", "post-cards"):
             self.assertNotIn(gone, home)
         self.assertEqual(home.count('<li class="post-row">'), 5)
-        self.assertEqual(re.findall(r"<h2[^>]*>([^<]+)</h2>", home), ["Blog"])
+        self.assertEqual(re.findall(r"<h2[^>]*>([^<]+)</h2>", home), ["Selected writing"])
+        self.assertIn('<summary>About me</summary>', home)
         self.assertIn('<p class="empty">No news yet.</p>', self.read("news/index.html", site))
         self.assertChecks(site)
 

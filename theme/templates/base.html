@@ -43,6 +43,9 @@
 <script defer src="{{ katex.js }}" integrity="{{ katex.js_sri }}" crossorigin="anonymous" data-katex></script>
 {% endif %}
 <script defer src="{{ asset("assets/js/site.js") }}"></script>
+{% if (page.kind == "post" and "data-figure=" in post.html) or (page.kind == "home" and home.cards and home.cards[0].board_cover) %}
+<script defer src="{{ asset("assets/js/figures.js") }}"></script>
+{% endif %}
 {% if json_ld %}
 <script type="application/ld+json">{{ json_ld|tojson }}</script>
 {% endif %}
@@ -57,7 +60,7 @@
     </a>
     <nav class="site-nav" aria-label="Main">
       {# The two bars are drawn by CSS and turn into a cross while the menu is open. #}
-      <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list" data-nav-toggle hidden><span class="site-nav__toggle-icon" aria-hidden="true"></span>Menu</button>
+      <button class="site-nav__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav-list" data-nav-toggle hidden><span class="site-nav__toggle-icon" aria-hidden="true"></span></button>
       <ul class="site-nav__list" id="site-nav-list">
         {% for item in nav %}
         <li><a class="site-nav__link{{ " site-nav__link--cta" if item.cta }}" href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ item.label }}</a></li>

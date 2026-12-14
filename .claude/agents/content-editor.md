@@ -36,8 +36,10 @@ one-sentence `summary`, with numbers quoted exactly. A web page may never add a 
 - First person for the bio ("I work on ..."). Never a third-person pronoun for the owner.
 - Plain and specific. Say what the work is and what it showed. No superlatives, no "passionate",
   no "cutting-edge", no emoji or hashtags. Keep numbers exactly as the source states them.
-- Short. A bio paragraph is three or four sentences. A news item is one sentence. A publication
-  summary is one sentence about the finding.
+- Keep the homepage introduction short. In `person.intro`, cover positions and education in
+  the first paragraph and selected work in the second. Close with one sentence in `person.focus`.
+  Save extra background for `person.bio`. A news item is one sentence. A publication summary
+  is one sentence about the finding.
 - Link generously inside the bio: institutions, papers, projects.
 
 ## Publications

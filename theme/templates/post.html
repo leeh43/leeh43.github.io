@@ -11,17 +11,12 @@
 {% endfor %}
 {% endblock %}
 
-{#- SPEC 6, Post. The contents list comes before the body in the source, so it reads first on a
-    narrow screen and can sit in a rail beside the text on a wide one. -#}
+{#- Keep the tools with the headline. Native details works before the scripts load. -#}
 {% block content %}
 <article class="post">
   <header class="post__header">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="{{ url("blog/") }}">Blog</a></li>
-      </ol>
-    </nav>
     <p class="post__meta">
+      <a href="{{ url("blog/") }}">{{ m.icon("arrow", 18) }}All posts</a>
       {{ m.date(post.date, "post__date") }}
       <span class="post__reading-time">{{ post.minutes }} min read</span>
       {% if post.updated %}
@@ -33,33 +28,35 @@
     </p>
     <h1 class="post__title">{{ post.title }}</h1>
     <p class="post__standfirst">{{ post.description }}</p>
-    <p class="post__byline">
-      {{ m.portrait(person, "", "post__avatar") }}
-      <span class="post__author">{{ person.name }}</span>
-    </p>
-    {% if post.links %}
-    {{ m.link_row(post.links, class="post__links") }}
-    {% endif %}
-  </header>
-  {% if post.cover %}
-  <figure class="post__cover">
-    <img src="{{ post.cover.src }}" alt="{{ post.cover.alt }}" width="{{ post.cover.width }}" height="{{ post.cover.height }}" decoding="async">
-  </figure>
-  {% endif %}
-  <div class="post__layout{{ " post__layout--toc" if post.toc }}">
-    {% if post.toc %}
-    <nav class="toc" aria-labelledby="toc-title" data-toc>
-      <h2 class="toc__title" id="toc-title">Contents</h2>
-      <ol class="toc__list">
-        {% for item in post.toc %}
-        <li><a href="#{{ item.id }}">{{ item.title }}</a></li>
-        {% endfor %}
-      </ol>
-    </nav>
-    {% endif %}
-    <div class="post__body prose">
-{{ post.html }}
+    <div class="post__tools">
+      <div class="post__byline">
+        <a href="{{ url("") }}">
+          {{ m.portrait(person, "", "post__avatar") }}
+          <span class="post__author">{{ person.name }}</span>
+        </a>
+        {% if post.links or post.bibtex %}
+        <nav class="post__resources" aria-label="Related links">
+          {% if post.links %}{{ m.link_row(post.links, class="post__links", arrows=true) }}{% endif %}
+          {% if post.bibtex %}<a class="post__cite" href="#citation-title">Cite</a>{% endif %}
+        </nav>
+        {% endif %}
+      </div>
+      {% if post.toc %}
+      <details class="toc">
+        <summary id="toc-title">Contents</summary>
+        <nav aria-labelledby="toc-title" data-toc>
+          <ol class="toc__list">
+            {% for item in post.toc %}
+            <li><a href="#{{ item.id }}">{{ item.title }}</a></li>
+            {% endfor %}
+          </ol>
+        </nav>
+      </details>
+      {% endif %}
     </div>
+  </header>
+  <div class="post__body prose">
+{{ post.html }}
   </div>
   {% if post.bibtex %}
   <section class="citation" aria-labelledby="citation-title">
