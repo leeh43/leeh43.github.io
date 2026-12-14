@@ -253,10 +253,11 @@ script the table is the figure.
 
 **Stages.** A figure whose kind has stages (`bars` with several columns, `board`, `sequence`) plays through
 them by itself while it is in view, with a play and pause button and one button for each stage
-(`data-stage` names what a stage is, for example "Budget"). It waits while the pointer is on
-it, stops for good when the reader picks a stage, and never moves for a reader who asks for
-reduced motion: that reader, and a screenshot, see the stage the figure rests on (`data-rest`,
-counted from 1; the last stage when it is left out).
+(`data-stage` names what a stage is, for example "Budget"). Selecting a mark in the scan
+or focusing its plot pauses playback. Other staged plots also pause on hover. Choosing
+a stage stops autoplay until the reader selects Play. With reduced motion, figures start
+paused at their resting stage. Screenshots use this same stage. Set `data-rest` to a stage
+number starting at 1 to override the default of the last stage.
 
 To explain a change while it plays, put a short `data-story` sentence on a board's
 `<tr>` or a staged bar chart's column header. The sentence shares the chart's readout
@@ -272,13 +273,36 @@ in a table is copied from its source (a table of the paper, a labelled value in 
 project page's data) and the caption names that source. A number is never read off the geometry
 of a plot, estimated or interpolated.
 
-A board opens with one mark per item in concentric rings and the current total at the centre.
+A board normally opens with one mark per item in concentric rings and the current total at the centre.
 Readers can switch to a horizontal view by group or the original table. An optional
 `data-group-note` on the figure explains the ring order. A row may set `data-label` for a short
 button label. On the first table of a lead board, `data-cover="Project name"` also enables
 an animated preview when the post is the first featured card. The preview uses that table
 and keeps the regular cover as its fallback. Posts can give long headings a shorter contents
 label with `## Heading {data-toc-label="Short label"}`.
+
+For the four volume groups in ReVision3D, `data-scan` on each table adds a Scan view.
+It projects the groups onto separate discs and reads the outcomes in order. Each mark
+represents one reference lesion. Position within a disc has no anatomical meaning.
+The running counts include only revealed marks. The time slider moves through the
+illustration and carries no experimental time scale. The other board views and the
+source tables remain available. The homepage reuses the first table in a compact view.
+
+Two optional attributes give staged `bars` figures a different presentation. With
+`data-history`, each series gets a line on the same zero-based scale. Columns are
+equally spaced checkpoints. The cursor reveals each measured value in turn. The
+original bars remain available. With `data-rank="high"`, the rows reorder by score,
+highest first, as the benchmark changes. The table always retains the source order.
+
+The Rep3D post uses `<figure class="poster kernel" data-rep3d>` for its method
+illustration. Keep an image and caption inside the figure. The post template loads
+`rep3d.js` only for this illustration. The canvas starts on slice 11 of a
+21 × 21 × 21 filter. In **All slices**, select a plane by tapping it or using the
+arrow keys and Enter. Select a column or use the arrow keys to follow one offset
+across both equations. Escape clears the selection. Adjusting the prior or example
+correction updates the whole filter. **Deploy** stacks the 21 scaled planes.
+The sweep illustrates element-wise multiplication. The timeline measures playback
+time, independent of the training process.
 
 ## 6. Pages
 

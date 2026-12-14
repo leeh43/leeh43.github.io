@@ -253,6 +253,22 @@ class BuildOutput(Workspace):
         self.assertNotIn("figures.js", self.read("blog/index.html", site))
         self.assertChecks(site)
 
+    def test_kernel_figure_keeps_the_still_and_loads_only_on_its_post(self) -> None:
+        content = self.content()
+        path = content / "posts/2026-03-02-tide-tables-from-scratch.md"
+        figure = ('<figure class="poster kernel" data-rep3d>\n'
+                  '<img src="assets/posts/tide-tables-from-scratch/gauge.png" alt="Kernel slice">\n'
+                  '<figcaption>A slice through the kernel.</figcaption>\n</figure>\n\n')
+        edit(path, "The harbour office", figure + "The harbour office")
+        site = self.built(content)
+        post = self.read(TIDE, site)
+        self.assertIn('defer src="../../assets/js/rep3d.js?v=', post)
+        self.assertIn('src="../../assets/posts/tide-tables-from-scratch/gauge.png" alt="Kernel slice"', post)
+        self.assertIn("A slice through the kernel.", self.read("feed.xml", site))
+        for name in ("index.html", QUIET, STAFF, "blog/index.html", "feed.xml"):
+            self.assertNotIn("rep3d.js", self.read(name, site), name)
+        self.assertChecks(site)
+
     def test_short_contents_labels_keep_the_original_heading_and_anchor(self) -> None:
         content = self.content()
         edit(content / "posts/2026-03-02-tide-tables-from-scratch.md", "## The model",

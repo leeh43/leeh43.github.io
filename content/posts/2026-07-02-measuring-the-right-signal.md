@@ -58,7 +58,7 @@ Figure 1 shows where the two measurements come from. We check the final state of
 <tbody>
 <tr><th>Request</th><td>User</td><td>The simulated user gives the agent a task based on the original session.</td></tr>
 <tr><th>First edit</th><td>Agent</td><td>The agent changes the code. In this example, the change misses part of the request.</td></tr>
-<tr><th>Correction</th><td>User</td><td>The user points out the omission. This intervention counts as a corrective feedback turn.</td></tr>
+<tr data-main><th>Correction</th><td>User</td><td>The user points out the omission. This intervention counts as a corrective feedback turn.</td></tr>
 <tr><th>Revision</th><td>Agent</td><td>The agent revises the code. The user can intervene again if necessary.</td></tr>
 <tr><th>Check</th><td>Evaluator</td><td>The evaluator checks the final repository. A correct result alone would hide the earlier intervention.</td></tr>
 </tbody>

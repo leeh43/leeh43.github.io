@@ -23,6 +23,7 @@ decisions, evidence and unresolved issues.
 | `theme/static/css/site.css` | Type, colour, layout, diagrams, responsive behaviour and print styles |
 | `theme/static/js/site.js` | Menu, email, citation copying, current section, optional maths and logo motion |
 | `theme/static/js/figures.js` | Chart rendering and controls, including the article preview |
+| `theme/static/js/rep3d.js` | Interactive slices and full 3D filter for the Rep3D method |
 | `tools/make_logo.py` | Geometry for the shaded mark, line drawing, icons and sharing preview |
 | `theme/static/fonts/` | Local variable fonts and licences |
 | `content/site.yml` | Introduction, affiliations, biography, links, and featured order |
@@ -124,31 +125,42 @@ The HTML in `figure.poster` contains the real tables. Each figure is drawn local
 retains a Table view. Raw tables are visible if the script cannot render a figure.
 The seven chart types and their input formats are described in `docs/SPEC.md` section 5.5.
 
-The ReVision3D view uses one circle per lesion. The four volume groups occupy concentric
-rings, smallest lesions outside. A clockwise sweep updates each mark and the centre counts the filled marks in view. The three comparison
-bars share the same denominator for the selected organ. The marks have a stable position
-across versions. A small grey point means never seen, an orange outline means seen then
-discarded and a filled indigo circle means kept. The note by the key comes from `data-group-note`.
+ReVision3D opens with a 15-second scan. Four translucent discs separate the volume
+groups. They open in a row on wider screens and in two rows on phones. Each lesion
+keeps its place within a group across the three versions. These positions are schematic.
+Pale outlines await the sweep. A small grey point means never seen, an orange outline
+means seen then discarded and a filled indigo circle means kept.
 
-- Use the organ switch to select the table. Rings, By size and Table expose different views
-  of the same rows. Selecting a version stops autoplay.
-- Point at a mark, tap it or use the arrow keys to read the same lesion's outcome for all
-  three versions. Left and right follow source order. Up and down change volume group.
-  Escape clears the selection.
-- The homepage uses the first table of an opted-in lead figure. It shows the tally, version
-  bars and a play control. Opening the preview leads to the full post. The regular cover
-  remains available when scripting is off.
+- Each five-second pass counts the filled marks as they appear. Earlier scores stay
+  visible. The timeline lets the reader pause and move through the result in either
+  direction. Choosing a version shows its complete result.
+- The organ switch selects the source table. Rings, By size and Table present the same
+  rows. The smallest lesions occupy the outer ring. The note comes from `data-group-note`.
+- Select a mark to compare the same lesion across versions. Left and right follow
+  source order. Up and down change the volume group. Escape clears the selection.
+- The homepage preview uses the first table of the lead figure. Opening the preview
+  leads to the full post. The regular cover remains available when scripting is off.
 
-The homepage preview reveals results in order and keeps earlier comparisons visible.
-Pausing shows every comparison. The article always shows all version labels and totals.
-A `data-story` on a board row or a bar chart column header explains that stage in the
-readout. Playback gives longer sentences more time. Inspecting a mark temporarily
-replaces the sentence with its value.
+In the scaling post, a cursor moves through measured budgets on aligned traces.
+In the kernel study, rows change rank as the benchmark changes. A `data-story` on
+a board row or bar chart column header explains the stage. Inspecting a mark
+temporarily replaces that sentence with its value.
 
 A `sequence` shows the steps of a short exchange. The first column names the step,
 the second identifies the participant and the third explains the action. Each step
-can be selected on the path or with a numbered button. The SWE-Together example
-is an illustration. Its spacing has no quantitative meaning.
+can be selected on the path or with a numbered button. In the SWE-Together illustration
+a travelling point traces the exchange and amber highlights the correction. Spacing
+has no quantitative meaning.
+
+The Rep3D method figure opens on the center slice of one 21 × 21 × 21 filter.
+Column heights show magnitudes in the selected slice. The mask moves from the
+right of the first equation to the left of the second. All 21 slices spread out
+into a numbered grid. As the violet mask sweeps across each plane, teal weights
+turn blue. The scaled slices stack into the full filter used at inference without
+the mask generator. Labels and formulas use the same responsive type size.
+The prior follows the Rep3D README formula. The correction and weight
+magnitudes are illustrative. The two equations also appear in the still image used
+for the post cover, feeds, print and browsers without JavaScript.
 
 ## 5. Interaction and accessibility
 

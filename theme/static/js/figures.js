@@ -10,9 +10,9 @@
   (docs/DESIGN.md).
 
   A figure in stages (bars over several columns, a board or a sequence) plays by itself while
-  it is in view. The reader can pause it or pick a stage, it waits while the pointer is on it,
-  and it does not move for a reader who asks for reduced motion: that reader is shown the
-  stage the figure rests on.
+  it is in view. The reader can pause it or pick a stage. A scan pauses for a selection
+  or keyboard focus. Other staged plots also pause on hover. Reduced motion starts
+  each figure paused at its resting stage.
 */
 (function () {
   "use strict";
@@ -163,6 +163,22 @@
           their names with a function that shows one of them. ---- */
 
   var kinds = {};
+  var clamp = function (x) { return Math.min(1, Math.max(0, x)); };
+  var smooth = function (x) { x = clamp(x); return x * x * (3 - 2 * x); };
+
+  /* Brief entrances for charts without playback. Readable immediately on focus,
+     with reduced motion, and on subsequent visits to a diagram or its table. */
+  var reveal = "IntersectionObserver" in window && new window.IntersectionObserver(function (entries, observer) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) { return; }
+      observer.unobserve(entry.target);
+      entry.target.classList.add("poster__plot--seen");
+    });
+  }, { threshold: .25 });
+  var entrance = function (node, delay, trace) {
+    node.classList.add(trace ? "figure-trace" : "figure-rise");
+    node.style.setProperty("--delay", Math.min(650, delay) + "ms");
+  };
 
   /* matrix: rows against columns, one number in each cell, darker for more. Pointing at a
      cell also marks the cell the other way round, which is the point of a transfer matrix. */
@@ -201,6 +217,7 @@
         var rect = svg("rect", { x: left + c * cellW + 1, y: top + r * cellH + 1, width: cellW - 2, height: cellH - 2, rx: 4, fill: shade }, group);
         label(group, left + c * cellW + cellW / 2, top + r * cellH + cellH / 2 + 4.5, row.texts[c],
           { "text-anchor": "middle", fill: onDark(shade) ? PAPER : INK, "font-size": narrow ? 11.5 : 13, "font-family": "var(--font-mono)" });
+        entrance(group, Math.abs(c - r) * 95);
         cells[r].push({ group: group, rect: rect });
         group.addEventListener("pointerenter", function () { pick(r, c); });
         group.addEventListener("pointerdown", function () { pick(r, c); });
@@ -257,10 +274,12 @@
     var marked = data.rows.some(function (row) { return row.main; });
     var noted = data.rows.some(function (row) { return row.notes.some(Boolean); });
     var longest = Math.max.apply(null, data.rows.map(function (row) { return row.name.length; }));
+    var ranked = staged && opt.rank;
     var stacked = narrow && longest > 10;               /* a long name goes above its mark */
     var left = stacked ? (dotted ? 16 : 0) : Math.max(narrow ? 84 : 120, Math.min(170, 26 + longest * 7.2));
     var right = noted ? 104 : 58;
-    var rowH = stacked ? 50 : 34;
+    if (ranked && !stacked) { left += 28; }
+    var rowH = stacked ? 50 : ranked ? 47 : 34;
     var body = data.rows.length * rowH;
     var all = [];
     data.rows.forEach(function (row) {
@@ -310,6 +329,12 @@
       }
       return label(root, at, body + 18, "", { "text-anchor": "middle", fill: MUTED, "font-size": 12, "font-family": "var(--font-mono)" });
     });
+    if (ranked) {
+      for (var rank = 0; rank < data.rows.length; rank++) {
+        label(root, 0, rank * rowH + (stacked ? 16 : rowH / 2 + 4), String(rank + 1),
+          { "font-family": "var(--font-mono)", fill: MUTED, "font-size": 12 });
+      }
+    }
     var column = 0;                                                  /* the stage that is drawn */
     var drawn = data.rows.map(function () { return left; });         /* where each mark is now, in px */
     var parts = data.rows.map(function (row, r) {
@@ -318,14 +343,20 @@
       var weight = { fill: row.main ? INK : SOFT, "font-weight": row.main ? 600 : 400 };
       svg("rect", { x: 0, y: r * rowH, width: width, height: rowH, fill: "transparent" }, group);
       if (stacked) {
-        label(group, 0, r * rowH + 16, row.name, weight);
+        label(group, ranked ? 19 : 0, r * rowH + 16, row.name, weight);
       } else {
         weight["text-anchor"] = "end";
         weight["font-size"] = narrow ? 12 : 13;
         label(group, left - (dotted ? 14 : 10), mid + 4.5, row.name, weight);
       }
       var colour = marked && !row.main ? GREY : ACCENT;
+      if (ranked) {
+        group.setAttribute("class", "ranked-row");
+        svg("line", { x1: left, x2: width - right, y1: mid, y2: mid, stroke: LINE, "stroke-width": 1.5 }, group);
+      }
       var part = {
+        offset: 0,
+        halo: ranked ? svg("circle", { cy: mid, r: 12, fill: colour, opacity: .17 }, group) : null,
         group: group,
         mid: mid,
         mark: dotted ? svg("circle", { cy: mid, r: 6.5, fill: colour, stroke: PAPER, "stroke-width": 2 }, group) : svg("path", { fill: colour }, group),
@@ -343,6 +374,7 @@
     var place = function (r, tip) {
       var part = parts[r];
       if (dotted) {
+        if (part.halo) { part.halo.setAttribute("cx", tip); }
         part.mark.setAttribute("cx", tip);
         tip += 13;
       } else {
@@ -358,6 +390,9 @@
     var show = function (c, animate) {
       column = c;
       var from = drawn.slice();
+      var order = parts.map(function (part, i) { return i; });
+      if (ranked) { order.sort(function (a, b) { return data.rows[b].values[c] - data.rows[a].values[c]; }); }
+      var oldOffsets = parts.map(function (part) { return part.offset; });
       var to = data.rows.map(function (row) { return row.values[c] === null ? left : x(row.values[c], c); });
       parts.forEach(function (part, r) {
         part.value.textContent = data.rows[r].texts[c];
@@ -373,10 +408,18 @@
         if (started === null) {
           started = now;
         }
-        var u = animate ? Math.min(1, (now - started) / 520) : 1;
+        var u = animate ? Math.min(1, (now - started) / (ranked ? 1050 : 650)) : 1;
         var eased = u < 0.5 ? 2 * u * u : 1 - Math.pow(2 - 2 * u, 2) / 2;
         drawn = from.map(function (value, r) { return value + (to[r] - value) * eased; });
-        drawn.forEach(function (value, r) { place(r, value); });
+        drawn.forEach(function (value, r) {
+          place(r, value);
+          if (ranked) {
+            var part = parts[r];
+            var target = (order.indexOf(r) - r) * rowH;
+            part.offset = oldOffsets[r] + (target - oldOffsets[r]) * eased;
+            part.group.setAttribute("transform", "translate(0 " + part.offset + ")");
+          }
+        });
         frame = u < 1 ? window.requestAnimationFrame(step) : 0;
       };
       if (animate) {
@@ -391,6 +434,7 @@
     });
     if (!staged) {
       show(0, false);
+      parts.forEach(function (part, i) { entrance(part.group, i * 75, true); });
       return {};
     }
     return {
@@ -400,6 +444,99 @@
       stop: function () { window.cancelAnimationFrame(frame); },
       finish: function (c) { if (frame) { show(c, false); } }
     };
+  };
+
+  /* A moving cursor across a set of aligned histories. Columns are discrete
+     checkpoints. The line joins measurements, but labels only show source cells. */
+  var historyId = 0;
+  var historyPlot = function (plot, data, width, say) {
+    var narrow = width < 575;
+    var left = narrow ? 18 : 146;
+    var right = width - (narrow ? 20 : 143);
+    var rowH = narrow ? 86 : 69;
+    var top = narrow ? 31 : 9;
+    var bottom = rowH * data.rows.length;
+    var root = svg("svg", { "class": "history", viewBox: "0 0 " + width + " " + (bottom + 32),
+      width: width, height: bottom + 32, role: "img", "aria-label": data.title }, plot);
+    var max = Math.max.apply(null, data.rows.reduce(function (values, row) { return values.concat(row.values); }, []));
+    var x = function (c) { return left + c * (right - left) / (data.cols.length - 1); };
+    var id = "history-" + (++historyId);
+    var clip = svg("clipPath", { id: id }, svg("defs", {}, root));
+    var mask = svg("rect", { height: bottom }, clip);
+    var axis = data.cols.map(function (col, c) {
+      if (!narrow) {
+        svg("line", { x1: x(c), x2: x(c), y1: 0, y2: bottom, stroke: LINE, "stroke-dasharray": "3 4" }, root);
+      }
+      return label(root, x(c), bottom + 21, col, { "text-anchor": "middle", fill: MUTED });
+    });
+    var current = 0;
+    var rows = data.rows.map(function (row, r) {
+      var base = (r + 1) * rowH - 7;
+      var y = function (v) { return base - v / max * (rowH - top - 11); };
+      var tone = row.main ? ACCENT : SOFT;
+      var group = svg("g", {}, root);
+      svg("rect", { width: width, height: rowH, y: r * rowH, fill: "transparent" }, group);
+      var mid = r * rowH + (narrow ? 17 : rowH / 2 + 4);
+      label(group, 0, mid, row.name, { "font-size": narrow ? 12.5 : 15, "font-weight": row.main ? 600 : 500, fill: tone });
+      var value = label(group, width - 1, mid, "", { "text-anchor": "end", "font-family": "var(--font-mono)",
+        "font-size": narrow ? 12 : 14, "font-weight": row.main ? 600 : 500, fill: tone });
+      var path = row.values.map(function (v, c) { return (c ? "L" : "M") + x(c) + " " + y(v); }).join(" ");
+      svg("path", { d: path, fill: "none", stroke: "var(--line-strong)", "stroke-width": 1.5, "stroke-dasharray": "4 4" }, group);
+      svg("line", { x1: left, x2: right, y1: base, y2: base, stroke: LINE }, group);
+      var drawn = svg("g", { "clip-path": "url(#" + id + ")" }, group);
+      svg("path", { d: path + "L" + right + " " + base + "H" + left + "Z", fill: tone, opacity: row.main ? .15 : .06 }, drawn);
+      svg("path", { d: path, fill: "none", stroke: tone, "stroke-width": row.main ? 3 : 2, "stroke-linejoin": "round" }, drawn);
+      var dots = row.values.map(function (v, c) {
+        return svg("circle", { cx: x(c), cy: y(v), r: 3.5, stroke: PAPER, "stroke-width": 1.5 }, group);
+      });
+      var cursor = svg("g", {}, group);
+      svg("line", { y1: r * rowH + top - 4, y2: base, stroke: tone, opacity: .65 }, cursor);
+      var pulse = svg("circle", { r: 10, fill: tone, opacity: .16 }, cursor);
+      var dot = svg("circle", { r: 5, stroke: PAPER, "stroke-width": 1.5, fill: tone }, cursor);
+      var inspect = function () {
+        rows.forEach(function (other, i) { other.group.setAttribute("opacity", i === r ? 1 : .4); });
+        say(row.name + " at " + data.cols[current] + ". " + row.texts[current] + (row.notes[current] ? " (" + row.notes[current] + ")" : "") + ".");
+      };
+      group.addEventListener("pointerenter", inspect);
+      group.addEventListener("pointerdown", inspect);
+      return { group: group, move: function (pos) {
+        var i = Math.floor(pos);
+        var h = y(row.values[i]) + (y(row.values[Math.ceil(pos)]) - y(row.values[i])) * (pos - i);
+        cursor.setAttribute("transform", "translate(" + x(pos) + " 0)");
+        pulse.setAttribute("cy", h);
+        dot.setAttribute("cy", h);
+      }, select: function (c) {
+        value.textContent = row.texts[c] + (row.notes[c] ? " (" + row.notes[c] + ")" : "");
+        dots.forEach(function (point, i) { point.setAttribute("fill", i <= c ? tone : GREY); });
+      } };
+    });
+    onLeave(root, function () {
+      rows.forEach(function (row) { row.group.setAttribute("opacity", 1); });
+      say("");
+    });
+    var frame = 0;
+    var stop = function () { window.cancelAnimationFrame(frame); frame = 0; };
+    var show = function (c, animate) {
+      stop();
+      var last = current;
+      current = c;
+      rows.forEach(function (row) { row.select(c); });
+      axis.forEach(function (tick, i) {
+        tick.setAttribute("fill", i === c ? ACCENT : MUTED);
+        tick.setAttribute("font-weight", i === c ? 600 : 400);
+      });
+      var start = window.performance.now();
+      var draw = function (now) {
+        var u = animate && c > last ? clamp((now - start) / 1080) : 1;
+        var pos = last + (c - last) * smooth(u);
+        mask.setAttribute("width", x(pos));
+        rows.forEach(function (row) { row.move(pos); });
+        frame = u === 1 ? 0 : window.requestAnimationFrame(draw);
+      };
+      draw(start);
+    };
+    return { stages: data.cols, stories: data.stories, show: show, stop: stop,
+      finish: function (c) { if (frame) { show(c, false); } } };
   };
 
   /* pairs: two numbers for each row, before and after, as two dots on one scale. Position,
@@ -428,6 +565,7 @@
       var y = r * rowH + rowH / 2;
       var group = svg("g", {}, root);
       svg("rect", { x: 0, y: r * rowH, width: width, height: rowH, fill: "transparent" }, group);
+      entrance(group, r * 80, true);
       label(group, left - 14, y + 4.5, row.name, { "text-anchor": "end", "font-size": narrow ? 12 : 13 });
       svg("line", { x1: x(row.values[0]), x2: x(row.values[1]), y1: y, y2: y, stroke: GREY, "stroke-width": 2 }, group);
       row.values.slice(0, 2).forEach(function (value, s) {
@@ -487,9 +625,12 @@
     });
     if (main) {
       svg("path", { d: main.values.map(function (value, c) { return (c ? "L" : "M") + xc(c) + " " + y(value); }).join(""), fill: "none", stroke: ACCENT, "stroke-width": 2, "stroke-linejoin": "round" }, root);
+      entrance(root.lastChild, 120, true);
       main.values.forEach(function (value, c) {
-        svg("circle", { cx: xc(c), cy: y(value), r: 6.5, fill: ACCENT, stroke: PAPER, "stroke-width": 2 }, root);
-        label(root, xc(c), y(value) - 13, Math.round(value * 100) + "%", { "text-anchor": "middle", fill: INK, "font-size": 12.5, "font-weight": 600, "font-family": "var(--font-mono)" });
+        var mark = svg("g", {}, root);
+        entrance(mark, 100 + c * 115);
+        svg("circle", { cx: xc(c), cy: y(value), r: 6.5, fill: ACCENT, stroke: PAPER, "stroke-width": 2 }, mark);
+        label(mark, xc(c), y(value) - 13, Math.round(value * 100) + "%", { "text-anchor": "middle", fill: INK, "font-size": 12.5, "font-weight": 600, "font-family": "var(--font-mono)" });
       });
     }
     var describe = function (row) {
@@ -565,6 +706,7 @@
         if (w > 44) {
           label(group, x + 9, r * rowH + 41, text, { fill: onDark(colours[c]) ? PAPER : INK, "font-size": 12.5, "font-family": "var(--font-mono)" });
         }
+        entrance(group, r * 140 + c * 90, true);
         parts.push(group);
         var on = function () {
           parts.forEach(function (other) { other.setAttribute("opacity", other === group ? 1 : 0.45); });
@@ -599,7 +741,7 @@
       var mid = x - pitch / 2;
       path += i ? " C" + mid + " " + (height - y) + " " + mid + " " + y + " " : "M";
       path += x + " " + y;
-      var node = svg("g", { "class": "exchange__step", transform: "translate(" + x + " " + y + ")" }, nodes);
+      var node = svg("g", { "class": row.main ? "exchange__step exchange__step--key" : "exchange__step", transform: "translate(" + x + " " + y + ")" }, nodes);
       svg("circle", { r: 13, "class": "exchange__halo" }, node);
       svg("circle", { r: 6, "class": "exchange__point" }, node);
       label(node, 0, i % 2 ? 29 : -18, row.name, { "font-size": narrow ? 13 : 17, "font-weight": 600, fill: "currentColor" });
@@ -612,14 +754,36 @@
     svg("path", { d: path, fill: "none", stroke: LINE, "stroke-width": 2 }, root);
     var line = svg("path", { d: path, fill: "none", stroke: ACCENT, "stroke-width": 2.5,
       pathLength: 1, "stroke-dasharray": 1 }, root);
+    var packet = svg("g", { "pointer-events": "none", opacity: 0 }, root);
+    svg("circle", { r: 13, fill: ACCENT, opacity: .2 }, packet);
+    svg("circle", { r: 6, fill: ACCENT, stroke: PAPER, "stroke-width": 2 }, packet);
+    var length = line.getTotalLength();
+    var flight = 0;
+    var stop = function () {
+      window.cancelAnimationFrame(flight);
+      packet.setAttribute("opacity", 0);
+      line.classList.remove("exchange__trace");
+    };
     root.appendChild(nodes);
     return {
       stages: data.rows.map(function (row) { return row.name; }),
       embeddedLabels: true,
       stories: data.rows.map(function (row) { return row.texts[1]; }),
-      finish: function () { line.classList.remove("exchange__trace"); },
+      stop: stop, finish: stop,
       show: function (stage, animate) {
-        line.classList.toggle("exchange__trace", animate && stage > 0);
+        stop();
+        if (animate && stage > 0) {
+          var start = window.performance.now();
+          line.classList.add("exchange__trace");
+          var fly = function (now) {
+            var u = clamp((now - start) / 1100);
+            var point = line.getPointAtLength(length * (stage - 1 + smooth(u)) / (points.length - 1));
+            packet.setAttribute("transform", "translate(" + point.x + " " + point.y + ")");
+            packet.setAttribute("opacity", Math.min(1, (1 - u) * 6));
+            if (u < 1) { flight = window.requestAnimationFrame(fly); }
+          };
+          fly(start);
+        }
         line.style.strokeDashoffset = 1 - stage / (points.length - 1);
         points.forEach(function (node, i) {
           node.classList.toggle("is-past", i < stage);
@@ -682,8 +846,13 @@
     root.setAttribute("role", "group");
     root.setAttribute("tabindex", "0");
     root.setAttribute("aria-label", data.title + ". Use the arrow keys to inspect individual items.");
-    root.addEventListener("pointermove", nearest);
-    root.addEventListener("pointerdown", nearest);
+    root.addEventListener("pointermove", function (event) {
+      if (!opt.scanning()) { nearest(event); }
+    });
+    root.addEventListener("pointerdown", function (event) {
+      if (opt.scanning()) { opt.pause(); }
+      nearest(event);
+    });
     root.addEventListener("keydown", function (event) {
       var horizontal = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       var direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
@@ -706,6 +875,185 @@
       if (i === data.cols.length - 1) { return { name: name, colour: ACCENT, shape: "dot" }; }
       return { name: name, colour: "var(--board-part)", shape: "ring" };
     });
+  };
+
+  /* Four optical discs grouped by volume. The layout is a counting aid, not scan
+     coordinates. The entire frame is a function of (version, time) so a reader
+     can scrub in either direction without changing any outcome. */
+  var scanId = 0;
+  var scan = function (plot, data, width, say, opt) {
+    var compact = opt.preview;
+    var cols = !compact && width < 550 ? 2 : 4;
+    var cell = 212;
+    var height = compact ? 248 : cols === 2 ? 292 : 302;
+    var root = svg("svg", {
+      "class": cols === 2 ? "scan scan--stacked" : "scan",
+      viewBox: "0 0 " + cell * cols + " " + height * (4 / cols),
+      role: "img", "aria-label": data.title + ". Four volume groups, smallest first."
+    }, plot);
+    var defs = svg("defs", {}, root);
+    var prefix = "scan-" + (++scanId) + "-";
+    var ref = function (id) { return "url(#" + prefix + id + ")"; };
+    var gradient = function (id, stops, radial) {
+      var grad = svg(radial ? "radialGradient" : "linearGradient", {
+        id: prefix + id, x2: "100%", y2: id === "light" ? "0%" : "90%"
+      }, defs);
+      stops.forEach(function (s) {
+        svg("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] === undefined ? 1 : s[2] }, grad);
+      });
+    };
+    gradient("glass", [[0, "#bfd7ff", .77], [.32, "#eff7ff", .62], [.6, PAPER, .76], [1, "#cfdbff", .86]]);
+    gradient("rim", [[0, "#7489d1"], [.26, "#eaf6ff"], [.55, "#98b0f3"], [.82, "#4254af"], [1, "#8aa2f6"]]);
+    gradient("shadow", [[0, "#354895", .22], [1, "#354895", 0]], true);
+    gradient("light", [[0, ACCENT, 0], [.66, "#649cff", .52], [.82, PAPER], [1, "#64c9ff", 0]]);
+    gradient("bead", [[0, "#aecaff"], [.33, "#5c82f5"], [.72, ACCENT], [1, "#213084"]], true);
+    defs.lastChild.setAttribute("cx", ".34");
+    defs.lastChild.setAttribute("cy", ".27");
+    defs.lastChild.setAttribute("r", ".77");
+    var clip = svg("clipPath", { id: prefix + "face" }, defs);
+    svg("circle", { r: 99 }, clip);
+
+    /* A bevel, index marks and a specular reflection shared by all four lenses. */
+    var glass = svg("g", { id: prefix + "dial" }, defs);
+    svg("circle", { r: 100, fill: ref("glass"), stroke: ref("rim"), "stroke-width": 2 }, glass);
+    svg("circle", { r: 96, stroke: PAPER, "stroke-width": 1.5, fill: "none" }, glass);
+    var ticks = "";
+    for (var i = 0; i < 72; i++) {
+      var angle = i * Math.PI / 36;
+      var dx = Math.cos(angle), dy = Math.sin(angle);
+      var inner = i % 6 === 0 ? 88 : 92;
+      ticks += "M" + (inner * dx) + " " + (inner * dy) + "L" + (95 * dx) + " " + (95 * dy);
+    }
+    svg("path", { d: ticks, stroke: "#6e86ce", "stroke-width": .95, opacity: .75 }, glass);
+    svg("path", { d: "M-89 -12A90 90 0 0 1 25 -86 Q-53 -66 -89 -12", fill: PAPER, opacity: .92 }, glass);
+    svg("path", { d: "M-84 0H84M0 -84V84", stroke: "#a2b3dc", "stroke-dasharray": "2 4", opacity: .62 }, glass);
+
+    /* Centre a triangular lattice inside each disc. Use one stable position per
+       table item. The left-to-right sweep works in local plate coordinates. */
+    var lattice = function (n) {
+      var points = [];
+      var limit = Math.ceil(Math.sqrt(n));
+      for (var j = -limit; j <= limit; j++) {
+        for (var k = -limit; k <= limit; k++) {
+          var x = k + j % 2 * .5;
+          var y = j * Math.sqrt(.75);
+          points.push({ x: x, y: y, r: Math.hypot(x, y) });
+        }
+      }
+      points.sort(function (a, b) { return a.r - b.r; });
+      var pitch = Math.min(38, 77 / (points[n - 1].r || 1));
+      return points.slice(0, n).map(function (pt) {
+        return { x: pt.x * pitch, y: pt.y * pitch };
+      });
+    };
+
+    var units = [];
+    var labels = svg("g", {}, root);
+    var plates = data.groups.map(function (group, g) {
+      var cx = (g % cols + .5) * cell;
+      var cy = Math.floor(g / cols) * height + (cols === 2 ? 110 : 119);
+      var layer = svg("g", { "class": "scan__layer" }, root);
+      var shadow = svg("ellipse", { rx: 96, ry: 10, fill: ref("shadow") }, layer);
+      var back = svg("circle", { r: 100, fill: "#c2d2fa", "fill-opacity": .44, stroke: ref("rim"), "stroke-width": 2 }, layer);
+      var face = svg("g", {}, layer);
+      svg("use", { href: "#" + prefix + "dial" }, face);
+      var light = svg("g", { "clip-path": ref("face") }, face);
+      var beam = svg("g", {}, light);
+      svg("rect", { x: -58, y: -100, width: 72, height: 200, fill: ref("light") }, beam);
+      svg("path", { d: "M0 -100V100", stroke: "#4d83ff", "stroke-width": 2 }, beam);
+      var edge = svg("circle", { r: 100, fill: "none", stroke: "#5576fb", "stroke-width": 2.5 }, face);
+      var offset = units.length;
+      var marks = lattice(group.size).map(function (pt) {
+        var node = svg("g", { "class": "scan__mark" }, layer);
+        var halo = svg("circle", { r: 10, fill: "#7297ff", opacity: 0 }, node);
+        var dot = svg("circle", { r: 6.4 }, node);
+        var unit = { node: node, dot: dot, halo: halo, point: pt, index: units.length, group: g };
+        units.push(unit);
+        return unit;
+      });
+      var textY = Math.floor(g / cols + 1) * height;
+      var tally;
+      if (!compact) {
+        label(labels, cx, textY - 33, group.name, { "class": "scan__size" });
+        tally = label(labels, cx, textY - 10, "", { "class": "scan__subtotal" });
+      }
+      return { layer: layer, shadow: shadow, back: back, face: face, beam: beam, edge: edge,
+        marks: marks, tally: tally, offset: offset, cx: cx, cy: cy };
+    });
+    /* The nearer plates should cover the farther ones when the stack closes. */
+    plates.slice().reverse().forEach(function (p) { root.appendChild(p.layer); });
+    var vertical = function (i, dir) {
+      var g = units[i].group;
+      var target = plates[g + dir];
+      return target ? target.offset + Math.min(i - plates[g].offset, target.marks.length - 1) : i;
+    };
+    var clear = compact ? null : inspectBoard(root, data, opt, units, vertical, say);
+    var states = { a: "missed", b: "partial", c: "kept" };
+    var paint = function (stage, t, loop) {
+      var row = data.rows[stage];
+      var opening = smooth(t / .195);
+      var closing = stage === 2 && !loop ? 0 : smooth((t - .895) / .105);
+      var spread = opening - closing;
+      var cursor = (t - .135) / .54 * 4;
+      var angle = [0, 148, 34][stage];
+      var cos = Math.cos(angle * Math.PI / 180);
+      var sin = Math.sin(angle * Math.PI / 180);
+      labels.setAttribute("opacity", smooth((spread - .55) / .45));
+      var count = 0;
+      plates.forEach(function (p, g) {
+        var local = cursor - (stage === 1 ? 3 - g : g);
+        var lit = smooth((local + .17) * 4) * (1 - smooth((local - .96) * 4));
+        var beamX = -110 + local * 220;
+        var depth = (g - 1.5);
+        var scale = .85 + .15 * spread - depth * .022 + lit * .045;
+        var cx = p.cx + (cell * cols / 2 + depth * 26 - p.cx) * (1 - spread);
+        var cy = p.cy + (cols === 2 ? (1.5 - g) * 4 : -depth * 8) * spread - 5 * lit;
+        /* Orthographic projection of the disc's two axes and its normal. */
+        var yaw = .98 - .21 * spread - .40 * lit + .044 * depth - .17 * spread * smooth((t - .55) / .28);
+        var pitch = .42 - .20 * lit - .06 * spread;
+        if (stage === 1) { pitch -= .59 * spread * (1 - smooth((t - .6) / .25)); }
+        var a = Math.cos(yaw) * scale, b = Math.sin(yaw) * Math.sin(pitch) * scale;
+        var d = Math.cos(pitch) * scale, nx = Math.sin(yaw) * scale, ny = -Math.cos(yaw) * Math.sin(pitch) * scale;
+        var matrix = function (z) { return "matrix(" + [a, b, 0, d, cx + nx * z, cy + ny * z].join(" ") + ")"; };
+        p.back.setAttribute("transform", matrix(-9));
+        p.face.setAttribute("transform", matrix(0));
+        p.shadow.setAttribute("cx", cx);
+        p.shadow.setAttribute("cy", cy + 103 * scale);
+        p.edge.setAttribute("opacity", lit);
+        p.beam.setAttribute("transform", "rotate(" + angle + ") translate(" + beamX + " 0)");
+        var kept = 0;
+        p.marks.forEach(function (m) {
+          var age = (beamX - m.point.x * cos - m.point.y * sin) / 220;
+          var state = age < 0 ? "waiting" : states[row.states[m.index]];
+          if (m.node.dataset.state !== state) {
+            m.node.dataset.state = state;
+            m.dot.setAttribute("fill", state === "kept" ? ref("bead") : state === "missed" ? GREY : PAPER);
+            m.dot.setAttribute("r", state === "missed" ? 3.6 : state === "waiting" ? 4 : 6.6);
+          }
+          if (state === "kept") { kept++; }
+          var pulse = age < 0 || age > .42 ? 0 : Math.sin(Math.PI * age / .42);
+          var z = state === "kept" ? 4 + 12 * pulse : 0;
+          m.x = cx + a * m.point.x + z * nx;
+          m.y = cy + b * m.point.x + d * m.point.y + z * ny;
+          m.node.setAttribute("transform", "translate(" + m.x + " " + m.y + ") scale(" + scale * (1 + pulse * .34) + ")");
+          if (pulse || m.lit) { m.halo.setAttribute("opacity", .38 * pulse); }
+          m.lit = pulse > 0;
+        });
+        count += kept;
+        if (p.tally) {
+          var text = (local < 0 ? "–" : kept) + " / " + p.marks.length;
+          if (p.tally.textContent !== text) { p.tally.textContent = text; }
+        }
+      });
+      return count;
+    };
+    return {
+      keys: compact ? [] : boardLegend(data),
+      stages: data.rows.map(function (row) { return row.label || row.name; }),
+      stories: data.rows.map(function (row) { return row.story; }),
+      clear: clear,
+      paint: paint
+    };
   };
 
   /* One ring per volume group, smallest lesions outside. Keep the table's original
@@ -896,7 +1244,7 @@
     var board = draw === kinds.board;
     var preview = figure.classList.contains("poster--preview");
     var opt = {
-      preview: preview,
+      preview: preview, rank: attr("rank") === "high",
       rowLabel: attr("row-label"), colLabel: attr("col-label"), unit: attr("unit"), axis: attr("axis"), others: attr("others"),
       item: attr("item"), valueUnit: attr("value-unit"), span: attr("span") === null ? null : Number(attr("span")),
       min: attr("min") === null ? null : Number(attr("min")), max: attr("max") === null ? null : Number(attr("max"))
@@ -913,7 +1261,18 @@
     var bar = html("div", "poster__bar", "", card);
     var current = 0;
     var showTable = false;
-    var showRings = board;
+    var canScan = board && sets.every(function (set, i) {
+      return tables[i].hasAttribute("data-scan") && set.cols.length === 3 && set.rows.length === 3 &&
+        set.groups.length === 4 && set.groups.every(function (g) { return g.size > 0 && g.size <= 60; });
+    });
+    var canShowHistory = draw === kinds.bars && attr("history") !== null && sets.every(function (set) {
+      return set.cols.length > 1 && set.rows.every(function (row) {
+        return row.values.length === set.cols.length && row.values.every(function (value) { return value > 0; });
+      });
+    });
+    var showHistory = canShowHistory;
+    var showScan = canScan;
+    var showRings = board && !showScan;
     var switches = function (names, pressed, choose, labelText) {
       var group = html("div", "poster__switch", "", bar);
       group.setAttribute("role", "group");
@@ -934,9 +1293,13 @@
     }
     if (!preview) {
       var views = board ? ["Rings", "By size", "Table"] : [draw === kinds.sequence ? "Diagram" : "Chart", "Table"];
+      if (canScan) { views.unshift("Scan"); }
+      if (canShowHistory) { views = ["Trends", "Bars", "Table"]; }
       switches(views, 0, function (i) {
         showTable = i === views.length - 1;
-        showRings = board && i === 0;
+        showScan = canScan && i === 0;
+        showHistory = canShowHistory && i === 0;
+        showRings = board && i === (canScan ? 1 : 0);
         render();
       }, "View");
     }
@@ -956,6 +1319,19 @@
     pills.setAttribute("role", "group");
     pills.setAttribute("aria-label", attr("stage") || "Stage");
     var stageName = html("p", "poster__stage", "", steps);
+    var track, elapsed, scrub;
+    var duration = 5000;
+    var still = .82;
+    if (canScan && !preview) {
+      track = html("div", "scan__transport", "", card);
+      scrub = html("input", "scan__scrub", "", track);
+      scrub.type = "range";
+      scrub.min = 0;
+      scrub.max = duration * 3;
+      scrub.step = 10;
+      scrub.setAttribute("aria-label", "Scan playback position");
+      elapsed = html("span", "scan__time", "", track);
+    }
     var statLine = html("p", "poster__stat", "", card);
     var statBig = html("b", "", "", statLine);
     var statRest = html("span", "", "", statLine);
@@ -979,6 +1355,8 @@
     var hovering = false;
     var watching = false;
     var timer = 0;
+    var filmFrame = 0;
+    var playhead = null;
     var hint = HINT;           /* what the line under the chart says when nothing is pointed at */
     var quiet = true;          /* whether that is only a hint, not a reading */
     var say = function (text) {
@@ -992,12 +1370,61 @@
       statBig.textContent = big + " ";
       statRest.textContent = rest;
     };
+    /* A single 15-second clock drives the camera, the beam and every counter.
+       A version button jumps to its fully open frame. Pausing holds the exact frame. */
+    var clock = function (ms) {
+      var seconds = Math.floor(ms / 1000);
+      return "0:" + (seconds < 10 ? "0" : "") + seconds;
+    };
+    var seek = function (ms) {
+      playhead = ms;
+      var index = Math.min(2, Math.floor(ms / duration));
+      var fraction = ms / duration - index;
+      var data = sets[current];
+      var changed = stage !== index;
+      stage = index;
+      if (changed) { say(""); }
+      var count = made.paint(index, fraction, playing);
+      [].forEach.call(pills.children, function (button, j) {
+        var active = j === index;
+        var value = button.querySelector(".scan__count");
+        var amount = active ? count : data.rows[j].values[2];
+        var before = j > index;
+        var text = before ? "–" : String(amount);
+        if (value.textContent !== text) {
+          value.textContent = text;
+          button.style.setProperty("--kept", before ? 0 : amount / data.rows[j].states.length);
+        }
+        var aria = preview ? "aria-current" : "aria-pressed";
+        if (button.getAttribute(aria) !== String(active)) { button.setAttribute(aria, String(active)); }
+      });
+      if (scrub) {
+        scrub.value = Math.round(ms);
+        scrub.style.setProperty("--progress", ms / (duration * 3) * 100 + "%");
+        var stamp = clock(ms) + " / " + clock(3 * duration);
+        if (elapsed.textContent !== stamp) {
+          elapsed.textContent = stamp;
+          scrub.setAttribute("aria-valuetext", clock(ms) + " of " + clock(3 * duration) + ", " + made.stages[index]);
+        }
+      }
+    };
     /* The figure moves on by itself only while it plays, is in view, and is not being read. */
     var schedule = function () {
       window.clearTimeout(timer);
+      window.cancelAnimationFrame(filmFrame);
       steps.classList.remove("is-running");
-      if (!made || !made.stages || !playing || !inView || hovering || plot.contains(doc.activeElement) || showTable || doc.hidden) {
+      if (!made || !made.stages || !playing || !inView || (!showScan && hovering) || plot.contains(doc.activeElement) || showTable || doc.hidden) {
         if (made && made.finish) { made.finish(stage); }
+        return;
+      }
+      if (showScan) {
+        steps.classList.add("is-running");
+        var base = window.performance.now() - playhead;
+        var advance = function (now) {
+          seek(Math.max(0, now - base) % (duration * 3));
+          filmFrame = window.requestAnimationFrame(advance);
+        };
+        filmFrame = window.requestAnimationFrame(advance);
         return;
       }
       var hold = stage === made.stages.length - 1 ? HOLD_LAST : HOLD;
@@ -1009,6 +1436,13 @@
       timer = window.setTimeout(function () { go((stage + 1) % made.stages.length, true); }, hold);
     };
     var go = function (i, animate) {
+      if (showScan) {
+        if (made.clear) { made.clear(); }
+        seek((i === 2 ? 3 : i + still) * duration);
+        say("");
+        schedule();
+        return;
+      }
       stage = i;
       [].forEach.call(pills.children, function (button, j) {
         button.setAttribute(preview ? "aria-current" : "aria-pressed", j === i ? "true" : "false");
@@ -1023,17 +1457,45 @@
       glyph.setAttribute("d", on ? PAUSE : PLAY);
       play.setAttribute("aria-label", on ? "Pause" : "Play");
       play.title = on ? "Pause" : "Play";
+      if (on && made && made.paint && playhead !== null) {
+        if (made.clear) { made.clear(); }
+        seek(playhead);
+      }
       schedule();
     };
-    play.addEventListener("click", function () { setPlaying(!playing); });
+    play.addEventListener("click", function () {
+      if (showScan && !playing && playhead >= 3 * duration) { playhead = 0; }
+      setPlaying(!playing);
+    });
+    opt.scanning = function () { return showScan && playing; };
+    opt.pause = function () { setPlaying(false); };
+    if (scrub) {
+      scrub.addEventListener("input", function () {
+        var ms = Number(scrub.value);
+        if (playing) { setPlaying(false); }
+        made.clear();
+        seek(ms);
+        say("");
+      });
+      scrub.addEventListener("keydown", function (event) {
+        var dir = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+        if (!dir) { return; }
+        event.preventDefault();
+        scrub.value = Number(scrub.value) + dir * 250;
+        scrub.dispatchEvent(new Event("input"));
+      });
+    }
     opt.choose = function (i) {
       setPlaying(false);
       go(i, false);
     };
     plot.addEventListener("pointerenter", function () { hovering = true; schedule(); });
     plot.addEventListener("pointerleave", function () { hovering = false; schedule(); });
-    plot.addEventListener("focusin", schedule);
-    plot.addEventListener("focusout", schedule);
+    plot.addEventListener("focusin", function () {
+      if (showScan) { setPlaying(false); }
+      else { schedule(); }
+    });
+    plot.addEventListener("focusout", function () { window.requestAnimationFrame(schedule); });
     plot.addEventListener("pointerdown", function (event) {
       if (event.pointerType === "touch" && made && made.stages) { setPlaying(false); }
     });
@@ -1066,9 +1528,13 @@
       }
       made = null;
       window.clearTimeout(timer);
+      window.cancelAnimationFrame(filmFrame);
+      if (track) { track.hidden = !showScan; }
+      if (!showScan) { playhead = null; }
+      figure.classList.toggle("poster--scan", showScan);
       title.textContent = preview ? data.cover : data.title;
       figure.classList.toggle("poster--rings", showRings);
-      if (showRings && !preview && opt.unit) {
+      if ((showRings || showScan) && !preview && opt.unit) {
         title.textContent = opt.unit[0].toUpperCase() + opt.unit.slice(1) + " " + data.cols.slice(-1)[0].toLowerCase();
       }
       plot.textContent = "";
@@ -1084,7 +1550,8 @@
         return;
       }
       var width = Math.max(280, Math.floor(plot.getBoundingClientRect().width));
-      made = (showRings ? rings : draw)(plot, data, width, say, opt, stat) || {};
+      var renderPlot = showScan ? scan : showRings ? rings : showHistory ? historyPlot : draw;
+      made = renderPlot(plot, data, width, say, opt, stat) || {};
       (made.keys || []).forEach(function (key) {
         var item = html("span", "poster__key", "", legend);
         var swatch = html("i", "poster__swatch poster__swatch--" + (key.shape || "box"), "", item);
@@ -1098,6 +1565,9 @@
       hint = made.rest || made.hint || HINT;
       quiet = !made.rest;
       if (!made.stages) {
+        if (reveal && !motion.matches && !showTable && !plot.classList.contains("poster__plot--seen")) {
+          reveal.observe(plot);
+        }
         say("");
         return;
       }
@@ -1111,7 +1581,14 @@
       pills.textContent = "";
       names.forEach(function (name, i) {
         var button = html(preview ? "div" : "button", "", "", pills);
-        if (showRings) {
+        if (showScan) {
+          var version = data.rows[i];
+          html("span", "scan__version", version.label || name, button);
+          var score = html("span", "scan__score", "", button);
+          html("b", "scan__count", "", score);
+          html("span", "scan__of", " / " + version.states.length, score);
+          button.setAttribute("aria-label", name + ", " + version.values[2] + " of " + version.states.length + " kept");
+        } else if (showRings) {
           var row = data.rows[i];
           var count = row.texts[row.texts.length - 1];
           html("span", "rings__label", row.label || name, button);
@@ -1126,16 +1603,23 @@
         }
         if (preview) { return; }
         button.type = "button";
-        if (!short && !showRings) {
+        if (!short && !showRings && !showScan) {
           button.setAttribute("aria-label", (i + 1) + ": " + name);
           button.title = name;
         }
         button.addEventListener("click", function () { opt.choose(i); });
       });
-      stageName.hidden = short || showRings || made.embeddedLabels;
+      stageName.hidden = short || showRings || showScan || made.embeddedLabels;
       steps.hidden = false;
       watch();
-      go(Math.min(stage, names.length - 1), false);
+      if (showScan) {
+        var start = playing ? stage : stage === 2 ? 3 : stage + still;
+        seek(playhead === null ? start * duration : playhead);
+        say("");
+        schedule();
+      } else {
+        go(Math.min(stage, names.length - 1), false);
+      }
     };
     render();
     var queued = 0;

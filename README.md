@@ -37,13 +37,17 @@ captions, maths (`math: true`) and a BibTeX block. The full format is in `docs/S
 For an animated figure, see the first table in
 `content/posts/2026-10-02-revision3d-self-improvement.md`. Each row describes one version.
 The letters in `data-states` give each item's outcome in the same order across versions.
-The chart checks these against the row totals before drawing. `data-groups` sets the
-rings from outside in. Use `data-group-note` on the figure to explain the order. Keep the regular cover for
-readers with JavaScript off. To preview a board on the homepage, set `data-cover` on its
-first table and put the post first in `home.featured` in `content/site.yml`.
+The chart checks these against the row totals before drawing. `data-groups` orders the
+rings from outside in. Use `data-group-note` on the figure to explain that order.
+The ReVision3D tables use `data-scan` to open with a timed sweep across the four groups.
+To preview a board on the homepage, set `data-cover` on its first table and put the post
+first in `home.featured` in `content/site.yml`. Keep the regular cover for readers with
+JavaScript off.
 
 A short `data-story` on a board row or bar chart column header explains each stage as
-it plays. For an illustrated process, see the `sequence` figure in
+it plays. On a bar chart, use `data-history` for successive measurements on a shared
+scale or `data-rank="high"` for rankings across benchmarks. For an illustrated process,
+see the `sequence` figure in
 `content/posts/2026-07-02-measuring-the-right-signal.md`. Include a meaningful table
 and caption so the explanation also works without JavaScript.
 

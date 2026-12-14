@@ -33,7 +33,7 @@ sources:
   - sources/notes/figure-data.md
 ---
 
-<figure class="poster poster--lead" id="fig-budgets" data-figure="bars" data-stage="Budget" data-rest="3" data-dek="Mean MAE reconstruction loss over the six domains; lower is better. The percentage after a bar is how far that loss is above the transfer-aware one.">
+<figure class="poster poster--lead" id="fig-budgets" data-figure="bars" data-history data-stage="Budget" data-rest="3" data-dek="Mean MAE reconstruction loss across six domains. Lower is better. Percentages show the extra loss relative to the transfer-aware mixture.">
 <div class="poster__data">
 <table>
 <caption>Transfer-aware allocation has the lowest loss at every budget</caption>

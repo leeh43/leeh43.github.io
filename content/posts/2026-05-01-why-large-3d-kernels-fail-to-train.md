@@ -1,10 +1,10 @@
 ---
 title: Why very large 3D kernels fail to train
 date: 2026-05-01
-description: In a 21×21×21 kernel the center converges fast and the edges lag. Rep3D re-weights kernel updates with a learned spatial bias, then drops it at inference.
+description: In a 21×21×21 kernel the center learns faster than the edges. Rep3D learns a spatial mask during training and skips the mask generator at inference.
 tags: [large-kernels, 3d-segmentation, medical-imaging]
-cover: assets/posts/why-large-3d-kernels-fail-to-train/cover.png
-cover_alt: "Method overview from the Rep3D paper. Left: structural re-parameterization, a block with 21×21×21 and 3×3×3 depthwise convolutions whose kernel converges from local to global. Right: Rep3D, where a generator turns a distance-decay prior into a learnable receptive bias that multiplies the weights of a single 21×21×21 kernel."
+cover: assets/posts/why-large-3d-kernels-fail-to-train/method.png
+cover_alt: "The fixed prior and an example correction add up to a mask on the center slice of a Rep3D kernel. Multiplying each weight by its mask value gives the scaled weights."
 links:
   - {label: Paper, url: https://arxiv.org/abs/2505.19603}
   - {label: Code, url: https://github.com/leeh43/Rep3D}
@@ -25,14 +25,14 @@ sources:
   - sources/facts.md
   - https://arxiv.org/abs/2505.19603
   - https://github.com/leeh43/Rep3D
+  - https://raw.githubusercontent.com/leeh43/Rep3D/main/networks/Rep3D/rep3d_encoder.py
   - https://leeh43.github.io/Rep3D-page/
   - https://icml.cc/virtual/2026/poster/60610
   - https://arxiv.org/abs/2209.15076
-  - https://github.com/leeh43/Rep3D/blob/main/assets/idea_figure.png (used as the cover, cropped to the diagram)
   - sources/notes/figure-data.md
 ---
 
-<figure class="poster poster--lead" id="fig-variants" data-figure="bars" data-stage="Benchmark" data-span="0.04" data-dek="Mean Dice of each method, one benchmark at a time. The scale shows a window of 0.04 Dice around the values of each benchmark, so the distances between dots are magnified, and by the same amount every time.">
+<figure class="poster poster--lead" id="fig-variants" data-figure="bars" data-rank="high" data-stage="Benchmark" data-span="0.04" data-dek="Methods rank by mean Dice on each benchmark. Higher is better. Each axis spans 0.04 Dice so the gaps are magnified by the same amount.">
 <div class="poster__data">
 <table>
 <caption>Rep3D is ahead of recent nnU-Net variants on all five benchmarks</caption>
@@ -67,18 +67,21 @@ We show that such blocks implicitly train with a spatially varying learning rate
 
 ## 2. Rep3D makes the spatial bias explicit and learnable {data-toc-label="Rep3D"}
 
-Rep3D translates this implicit dynamic into an explicit, learnable spatial bias on a single large-kernel branch. Each block is one 21×21×21 depthwise convolution, with no parallel small-kernel paths during training. (A depthwise convolution applies a separate kernel to each channel.)
+Each Rep3D block uses a single 21×21×21 depthwise convolution. It applies a separate spatial filter to each feature channel during both training and inference. We learn the spatial bias directly on this branch, so we no longer need a parallel small kernel.
 
 The module that does this is Low-Rank Receptive Bias Modeling (LRBM). It has two parts:
 
 - A fixed prior `P`: a mask centered on the kernel that decays with distance from the center, inspired by the ERF.
 - A learned correction `f_θ(P)`: a tiny two-layer depthwise generator adds a correction to the prior, adapting the update pattern to the data and the anatomy of the task.
 
-The sum, `M = P + f_θ(P)`, is a modulation mask that multiplies the kernel weights element by element. In doing so it adaptively re-weights the kernel updates during training, rebalancing how different parts of the large window learn.
+The sum, `M = P + f_θ(P)`, gives a 3D mask. Each of the 9,261 weights in a 21×21×21 filter is multiplied by the mask value at the same position. During training, this changes the size of the updates across the filter.
 
-![Method overview of Rep3D. Left: structural re-parameterization, a block with 21×21×21 and 3×3×3 depthwise convolutions, converges from local to global. Right: Rep3D, where a generator turns a distance-decay prior into a learnable receptive bias that multiplies the weights of one 21×21×21 kernel.](assets/posts/why-large-3d-kernels-fail-to-train/overview.png "Figure 1. (a) Structural re-parameterization, as in CSLA blocks, merges a small and a large kernel but optimizes every kernel element with the same learning rate, so local regions converge faster than global ones. (b) Rep3D adds a learnable spatial bias through a generator network, which modulates each element of the large kernel with a prior based on distance decay. From the paper. [View the diagram at full size](assets/posts/why-large-3d-kernels-fail-to-train/overview.png).")
+<figure class="poster kernel" id="fig-method" data-rep3d>
+<img src="assets/posts/why-large-3d-kernels-fail-to-train/method.png" alt="The fixed prior and an example correction add up to a mask on the center slice of a Rep3D kernel. Multiplying each weight by its mask value gives the scaled weights.">
+<figcaption>Figure 1. The mask scales all 21 slices. The opening view shows the center slice, where taller columns indicate larger magnitudes. Select any numbered slice to inspect its weights. The prior follows the <a href="https://github.com/leeh43/Rep3D#method-overview">formula in the Rep3D README</a>. The correction and weights are illustrative. <a href="assets/posts/why-large-3d-kernels-fail-to-train/method.png">View the full-size diagram</a>.</figcaption>
+</figure>
 
-The generator adds a few thousand parameters per block and is needed only during training. At inference it is discarded, so the deployed model is a plain convolutional network with zero deployment overhead.
+The generator adds a few thousand parameters per block during training. For inference, we store the full 21×21×21 filter of scaled weights and remove the generator. The depthwise convolution uses those weights directly.
 
 ## 3. A plain encoder, ahead on five segmentation benchmarks {data-toc-label="Five benchmarks"}
 
