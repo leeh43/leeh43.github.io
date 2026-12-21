@@ -390,6 +390,21 @@ class BuildOutput(Workspace):
             self.assertIn('<summary>Details</summary>', details)
             self.assertIn(f'More <em>observations</em> at <a href="{href}">the station</a>.', details)
 
+    def test_latest_writing_follows_publication_order_even_with_featured_posts(self) -> None:
+        content = self.content()
+        edit(content / "site.yml", "  posts_featured: 3\n  posts_listed: 6",
+             "  latest_writing: true\n  posts_featured: 1\n  posts_listed: 3")
+        home = self.read("index.html", self.built(content))
+        self.assertIn('id="home-blog-title">Latest writing</h2>', home)
+        self.assertEqual(self.cards(home), ["tide-tables-from-scratch"])
+        self.assertEqual(self.rows(home), ["a-quiet-week-at-the-gauge", "reading-a-wet-staff", "calibrating-with-a-bucket"])
+
+        # Publish the newer, unfeatured draft without touching the homepage.
+        edit(content / "posts/2026-04-01-notes-for-next-season.md", "draft: true", "draft: false")
+        home = self.read("index.html", self.built(content))
+        self.assertEqual(self.cards(home), ["notes-for-next-season"])
+        self.assertEqual(self.rows(home), ["tide-tables-from-scratch", "a-quiet-week-at-the-gauge", "reading-a-wet-staff"])
+
     def test_home_cards_without_a_featured_list(self) -> None:
         content = self.content()
         edit(content / "site.yml", "  featured: [calibrating-with-a-bucket, tide-tables-from-scratch, reading-a-wet-staff]\n", "")

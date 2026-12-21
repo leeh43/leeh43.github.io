@@ -61,9 +61,8 @@ person:
       url: cv/                         # the CV page of this site; there is no public PDF yet
 
 home:
-  # Lead with one illustration. Other posts appear as dated links.
-  featured:
-    - revision3d-self-improvement
+  # Show the newest post with its cover, followed by three dated links.
+  latest_writing: true
   posts_featured: 1
   posts_listed: 3
   # The home page shows this many of the entries marked `selected: true` in publications.yml,

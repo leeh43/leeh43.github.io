@@ -55,7 +55,7 @@
 {% if home.cards or home.rows %}
 <section class="section home-blog" aria-labelledby="home-blog-title">
   <div class="section__header">
-    <h2 class="section__title" id="home-blog-title">Selected writing</h2>
+    <h2 class="section__title" id="home-blog-title">{{ "Latest writing" if home.latest_writing else "Selected writing" }}</h2>
     <a class="section__more" href="{{ url("blog/") }}">All<span class="section__more-noun"> posts</span>{{ m.icon("arrow", 19) }}</a>
   </div>
   {% if home.cards %}

@@ -40,9 +40,9 @@ The letters in `data-states` give each item's outcome in the same order across v
 The chart checks these against the row totals before drawing. `data-groups` orders the
 rings from outside in. Use `data-group-note` on the figure to explain that order.
 The ReVision3D tables use `data-scan` to open with a timed sweep across the four groups.
-To preview a board on the homepage, set `data-cover` on its first table and put the post
-first in `home.featured` in `content/site.yml`. Keep the regular cover for readers with
-JavaScript off.
+With `home.latest_writing: true` in `content/site.yml`, the newest published post leads
+the homepage automatically. Set `data-cover` on the first table of a board to preview it
+when that post leads. Keep the regular cover for readers with JavaScript off.
 
 A short `data-story` on a board row or bar chart column header explains each stage as
 it plays. On a bar chart, use `data-history` for successive measurements on a shared

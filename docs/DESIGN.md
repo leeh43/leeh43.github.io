@@ -26,7 +26,7 @@ decisions, evidence and unresolved issues.
 | `theme/static/js/rep3d.js` | Interactive slices and full 3D filter for the Rep3D method |
 | `tools/make_logo.py` | Geometry for the shaded mark, line drawing, icons and sharing preview |
 | `theme/static/fonts/` | Local variable fonts and licences |
-| `content/site.yml` | Introduction, affiliations, biography, links, and featured order |
+| `content/site.yml` | Introduction, affiliations, biography, links, and homepage post order |
 | `content/posts/` | Essays, captions and the source tables for their interactive figures |
 
 ## 3. Tokens
@@ -86,11 +86,11 @@ when the script runs. Allow for extra lines when the profile links wrap.
 
 ### Writing
 
-Select one lead in `home.featured` and set `home.posts_featured` to 1 for a single
-preview. Above 45rem the date, headline and description sit beside the figure.
+Latest writing shows the newest published post with a cover and the next three
+as dated links. Above 45rem the date, headline and description sit beside the figure.
 At narrower widths the illustration follows the description. When there is no
 image the title can use the full row. The title link covers the whole entry except
-the preview's play control. A compact list of dated links follows the feature.
+the preview's play control.
 The blog index lists every post newest first and includes project links and tags.
 
 ### Publications, news and CV

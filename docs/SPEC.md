@@ -112,8 +112,8 @@ person:
       icon: scholar
       url: https://example.com        # for icon: email use the literal value "email"
 home:
-  featured: [slug-one]                # optional ordered list of highlighted posts
-  posts_featured: 1                   # without `featured`, promote posts marked featured, newest first, then newest
+  latest_writing: true                # optional, use publication order regardless of featured flags or lists
+  posts_featured: 1                   # number of posts to show as cards
   posts_listed: 3                     # dated links after the highlighted posts
   publications: 3                     # selected publications shown
   news: 3                             # news items shown
@@ -312,9 +312,13 @@ time, independent of the training process.
    as a third paragraph. Sites without `intro` show the affiliation rows before the focus.
    A native disclosure beside the profile links opens additional background, location
    and interests in place, even without JavaScript.
-2. Writing leads with the first of the `posts_featured` entries. Each includes its title, date,
-   description and optional cover. The lead can show a live preview as described in section 5.5.
-   Follow these with `posts_listed` dated links and a link to all posts.
+2. With `home.latest_writing: true`, **Latest writing** follows the blog index in descending
+   publication order. Otherwise **Selected writing** uses the optional `home.featured` list
+   of slugs in order. Without that list, posts marked `featured: true` come first, then the
+   remaining posts, newest first in each group. Show up to `posts_featured` cards with title,
+   date, description and optional cover. The lead can show a live preview as described in
+   section 5.5. Follow the cards with `posts_listed` dated links to other posts and a link
+   to all posts.
 3. Selected publications include title, authors with the owner emphasised, venue and year,
    note, expandable summary, links and a link to all publications.
 4. News includes a link to all news and the optional callout.

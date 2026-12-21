@@ -989,7 +989,7 @@ class Build:
                     "links": self.links(callout),
                 }
                 callout.finish()
-            self.home = dict(numbers, callout=box, featured=featured)
+            self.home = dict(numbers, callout=box, featured=featured, latest_writing=home.flag("latest_writing"))
             home.finish()
         for index, raw in enumerate(nav):
             item = Reader(self.problems, f"{name}: nav[{index + 1}]", raw)
@@ -1433,10 +1433,10 @@ class Build:
             self.pages.append(self.page(post["path"], "post.html", "post", post["title"], post["description"],
                                         og_type="article", image=image, math=post["math"], post=post))
 
-        # SPEC 5.1: the cards are the posts named in home.featured, in that order. Without that
-        # list they are the posts marked featured: true, newest first, then the newest others.
-        # Either way there are at most home.posts_featured of them, and the first is the lead.
-        if self.home["featured"]:
+        # The blog index already has the publication order used by Latest writing.
+        if self.home["latest_writing"]:
+            cards = self.posts
+        elif self.home["featured"]:
             by_slug = {post["slug"]: post for post in self.posts}
             cards = [by_slug[slug] for slug in self.home["featured"]]
         else:
