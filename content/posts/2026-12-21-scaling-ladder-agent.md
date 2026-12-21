@@ -7,7 +7,7 @@ cover: assets/posts/scaling-ladder-agent/cover.png
 cover_alt: "Scaling Ladder Agent. A ring of blue and green blocks shows the two sources of training data."
 featured: false
 links:
-  - {label: Download ZIP, url: assets/posts/scaling-ladder-agent/scaling-ladder-agent.zip}
+  - {label: GitHub, url: https://github.com/leeh43/scaling-ladder-agent}
   - {label: Replay, url: assets/posts/scaling-ladder-agent/replay.html}
   - {label: Video, url: assets/posts/scaling-ladder-agent/scaling-ladder-straight.mp4}
 draft: false
@@ -160,7 +160,7 @@ Consider two mixes. If both forecasts are too optimistic by the same amount, the
 
 Today the agent checks the comparison before training. Give it your data inventory and compute ceiling. It checks for overlapping development families and duplicate windows, counts eligible tokens, and rejects plans that drift too far from your intended mix or exceed the budget. You can see exactly which check rejected a larger size.
 
-For our two coding sources, try changing the share of Scale-SWE from 40% to 60% and filling the rest with SWE-rebench-v2. The plan for those two mixes (`docs/FLASH_PLAN.md` in the download) calls for eight training runs. It holds the data budget fixed within each pair. The two mixes share 80% of their prediction targets, so most of the data stays exactly the same.
+For our two coding sources, try changing the share of Scale-SWE from 40% to 60% and filling the rest with SWE-rebench-v2. The [plan for those two mixes](https://github.com/leeh43/scaling-ladder-agent/blob/main/docs/FLASH_PLAN.md) calls for eight training runs. It holds the data budget fixed within each pair. The two mixes share 80% of their prediction targets, so most of the data stays exactly the same.
 
 Suppose we decide that a gap of 0.01 nats per token is the smallest one worth acting on. The agent withholds a recommendation unless the three smaller pairs and the forecast all favor the same mix by more than that margin. The largest pair then tests the recommendation.
 
@@ -168,9 +168,9 @@ That plan is a dry run. The four measured models above all used **one mix**. We 
 
 ## 7. Try the agent on your data
 
-You can [replay the four measurements](assets/posts/scaling-ladder-agent/replay.html) in your browser. Reveal S4 and switch to **44 repositories** to see how the slopes differ across projects. The calculation notes (`docs/EVIDENCE.md` in the download) explain how to reproduce the per-doubling gains.
+You can [replay the four measurements](assets/posts/scaling-ladder-agent/replay.html) in your browser. Reveal S4 and switch to **44 repositories** to see how the slopes differ across projects. The [calculation notes](https://github.com/leeh43/scaling-ladder-agent/blob/main/docs/EVIDENCE.md) explain how to reproduce the per-doubling gains.
 
-[Download the agent and measurements](assets/posts/scaling-ladder-agent/scaling-ladder-agent.zip). Extract the ZIP and open the folder containing `SKILL.md`. These commands run offline on a CPU with Python 3.11 or newer and its standard library.
+[Download the agent and measurements](assets/posts/scaling-ladder-agent/scaling-ladder-agent.zip) or [browse the code on GitHub](https://github.com/leeh43/scaling-ladder-agent). Extract the ZIP and open the folder containing `SKILL.md`. These commands run offline on a CPU with Python 3.11 or newer and its standard library.
 
 ```sh
 python3 -B -m scaling_ladder demo --reveal
@@ -181,7 +181,7 @@ python3 -B -m scaling_ladder pair next walkthrough/plan
 
 The audit prints the three per-doubling gains and checks the project counts. Then open `walkthrough/plan/PLAN.md`. The example has enough tokens in total, but one source falls 68,560 predictions short. See which four smaller sizes fit without repeating data or changing either mix.
 
-For your own comparison, follow the two-mix guide (`PAIRING.md` in the download). The agent hands your trainer the model configurations, ordered windows and stopping points. It checks the records your trainer returns. It relies on the identities and counts you report, so near-duplicate text and incorrect training records can still slip through.
+For your own comparison, follow the [two-mix guide](https://github.com/leeh43/scaling-ladder-agent/blob/main/PAIRING.md). The agent hands your trainer the model configurations, ordered windows and stopping points. It checks the records your trainer returns. It relies on the identities and counts you report, so near-duplicate text and incorrect training records can still slip through.
 
 ## 8. How I want the agent to improve
 
@@ -199,6 +199,6 @@ That is the test I care about. If the ladder cannot improve the decision over th
 
 The four-size study ran on one Apple M5 Pro using PyTorch Metal. Each update uses two windows of 8,192 positions. The development score averages natural-log loss over 330,332 valid predictions in 44 repositories. We split by repository, filtered, tokenized, masked and aggregated the data. Some boilerplate recurs across splits. NVIDIA distributes the Flash source under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The measurements and compute ledger (`docs/EVIDENCE.md` in the download) cover all four sizes. S4 reduced loss by 0.1670 nats per token relative to S3. A paired 95% interval from 5,000 resamples of whole projects ran from 0.1572 to 0.1770. It captures variation across projects for these fitted models. The four fits used an estimated 482.00 PFLOPs including smoke checks and scoring. The broader comparison series reached 614.61 PFLOPs including earlier attempts. Those totals overlap.
+The [measurements and compute ledger](https://github.com/leeh43/scaling-ladder-agent/blob/main/docs/EVIDENCE.md) cover all four sizes. S4 reduced loss by 0.1670 nats per token relative to S3. A paired 95% interval from 5,000 resamples of whole projects ran from 0.1572 to 0.1770. It captures variation across projects for these fitted models. The four fits used an estimated 482.00 PFLOPs including smoke checks and scoring. The broader comparison series reached 614.61 PFLOPs including earlier attempts. Those totals overlap.
 
 You can download the [repetition results](assets/posts/scaling-ladder-agent/repetition.csv), [four-size results](assets/posts/scaling-ladder-agent/flash.csv) and [project measurements](assets/posts/scaling-ladder-agent/measurements.json).
