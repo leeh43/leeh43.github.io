@@ -1,0 +1,269 @@
+{
+  "forecast": {
+    "exponent": -0.31884250112692075,
+    "flat_ce": 1.2189675887117035,
+    "method": "logCE-logFLOPs-OLS-v1",
+    "predicted_ce": 0.823382895590907
+  },
+  "held_job": {
+    "dev_flops": 57402237911040,
+    "eval_targets": 330332,
+    "heads": 5,
+    "job": "afb3ad3142e86f81149aef060c8d9c67f93cae2fcd098138fca3104db2d67678",
+    "layers": 5,
+    "panel_sha256": "cde06303728565ffc183e6106e2e998c759f40085e43c7cc65abf99d0d11dc9b",
+    "parameters": 32483200,
+    "plan_sha256": "be582e466841e426b71392eeef594eb6a45b2e26ba7175c95fa409ef80d15539",
+    "recipe": {
+      "batch": 2,
+      "context": 8192,
+      "head_dim": 128,
+      "optimizer": {
+        "base_width": null,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "clip": 1.0,
+        "eps": 1e-08,
+        "hidden_decay": 0.03,
+        "hidden_lr": 0.0003333333333333333,
+        "other_decay": 0.01,
+        "other_lr": 0.001
+      },
+      "vocab": 4096
+    },
+    "schedule_sha256": "1aa0945375efe41c7aa0caa65b922c00cf66747615ec1c496d922e6c0e866306",
+    "seed": 81043,
+    "smoke_flops": 680067072,
+    "tier": "S4",
+    "train_flops": 327200583670824960,
+    "train_targets": 649673697,
+    "updates": 41801,
+    "width": 640
+  },
+  "lower": [
+    {
+      "checkpoint": "36e500a8f1f6d98eaf79f2ac02978ba88aea92d577403a7ad86133c76595da2f",
+      "completed": true,
+      "dev_flops": 7937099563008,
+      "eval_targets": 330332,
+      "heads": 2,
+      "initial": "05dfa894a9973579bc00b005047cf63eb304dad92b2f829f41a6b745ac5069bc",
+      "job": "5d68f58737274880dc3b9d979b2be41aab160751c2a1d632a6b860747ea89fc5",
+      "layers": 2,
+      "nats": 990970.7636720118,
+      "panel_sha256": "cde06303728565ffc183e6106e2e998c759f40085e43c7cc65abf99d0d11dc9b",
+      "parameters": 4725760,
+      "plan_sha256": "be582e466841e426b71392eeef594eb6a45b2e26ba7175c95fa409ef80d15539",
+      "recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "optimizer": {
+          "base_width": null,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "clip": 1.0,
+          "eps": 1e-08,
+          "hidden_decay": 0.03,
+          "hidden_lr": 0.0003333333333333333,
+          "other_decay": 0.01,
+          "other_lr": 0.001
+        },
+        "vocab": 4096
+      },
+      "run": "p8a-flash-fixed20-81043-s1-001",
+      "schedule_sha256": "4d26d6e55f95217c759634a231d0d3491ae638c29e7fbdba4b95b5ede2a01f04",
+      "seed": 81043,
+      "smoke_flops": 680067072,
+      "tier": "S1",
+      "train_flops": 6575165433446400,
+      "train_targets": 94517091,
+      "updates": 6075,
+      "width": 256
+    },
+    {
+      "checkpoint": "d2759e61f4bae09b26aca45f5d24921c06ead9df0afe2f479365dd0a84e16745",
+      "completed": true,
+      "dev_flops": 18567143620608,
+      "eval_targets": 330332,
+      "heads": 3,
+      "initial": "430d7700cf6d141d08caea6bfdcfce174c25eb39a77b1c009e032f4c13577da7",
+      "job": "508258da93a579994435149034c32e3aa5e631efb5a4b6d857a8285ea2412739",
+      "layers": 3,
+      "nats": 509160.0125633672,
+      "panel_sha256": "cde06303728565ffc183e6106e2e998c759f40085e43c7cc65abf99d0d11dc9b",
+      "parameters": 10042752,
+      "plan_sha256": "be582e466841e426b71392eeef594eb6a45b2e26ba7175c95fa409ef80d15539",
+      "recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "optimizer": {
+          "base_width": null,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "clip": 1.0,
+          "eps": 1e-08,
+          "hidden_decay": 0.03,
+          "hidden_lr": 0.0003333333333333333,
+          "other_decay": 0.01,
+          "other_lr": 0.001
+        },
+        "vocab": 4096
+      },
+      "run": "p8a-flash-fixed20-81043-s2-001",
+      "schedule_sha256": "68cadb86cf883bd032db790f59d5926eb62f33f3d6b1747175ad3e833a9ccbc6",
+      "seed": 81043,
+      "smoke_flops": 680067072,
+      "tier": "S2",
+      "train_flops": 32724590631321600,
+      "train_targets": 200856119,
+      "updates": 12925,
+      "width": 384
+    },
+    {
+      "checkpoint": "e112d19df722f564cef0bba3087cbc4da3d81d125d8946a189ba38e5f9d3f6d0",
+      "completed": true,
+      "dev_flops": 34772055228416,
+      "eval_targets": 330332,
+      "heads": 4,
+      "initial": "048cc715de108066a66938928ea6aedc2bd8ad0569f89f4ad83dec9c398fd069",
+      "job": "55c74eb070747cf8bb7f8608f33f103890ac11eb86f1b786758144fb3f723775",
+      "layers": 4,
+      "nats": 402664.00151431444,
+      "panel_sha256": "cde06303728565ffc183e6106e2e998c759f40085e43c7cc65abf99d0d11dc9b",
+      "parameters": 18902016,
+      "plan_sha256": "be582e466841e426b71392eeef594eb6a45b2e26ba7175c95fa409ef80d15539",
+      "recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "optimizer": {
+          "base_width": null,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "clip": 1.0,
+          "eps": 1e-08,
+          "hidden_decay": 0.03,
+          "hidden_lr": 0.0003333333333333333,
+          "other_decay": 0.01,
+          "other_lr": 0.001
+        },
+        "vocab": 4096
+      },
+      "run": "p8a-flash-s3-20-81043-train-001",
+      "schedule_sha256": "247582adb68be58027b9f89a84e7e176976f2346dc980650ce7f963131a67ebd",
+      "seed": 81043,
+      "smoke_flops": 680067072,
+      "tier": "S3",
+      "train_flops": 115383162535673856,
+      "train_targets": 378045786,
+      "updates": 24334,
+      "width": 512
+    }
+  ],
+  "plan": {
+    "eval_targets": 330332,
+    "panel_sha256": "cde06303728565ffc183e6106e2e998c759f40085e43c7cc65abf99d0d11dc9b",
+    "recipe": {
+      "batch": 2,
+      "context": 8192,
+      "head_dim": 128,
+      "optimizer": {
+        "base_width": null,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "clip": 1.0,
+        "eps": 1e-08,
+        "hidden_decay": 0.03,
+        "hidden_lr": 0.0003333333333333333,
+        "other_decay": 0.01,
+        "other_lr": 0.001
+      },
+      "vocab": 4096
+    },
+    "rungs": [
+      {
+        "by_source": {
+          "scale-swe": 39463706,
+          "swe-rebench-v2": 55053385
+        },
+        "dev_flops": 7937099563008,
+        "heads": 2,
+        "layers": 2,
+        "parameters": 4725760,
+        "schedule_sha256": "4d26d6e55f95217c759634a231d0d3491ae638c29e7fbdba4b95b5ede2a01f04",
+        "smoke_flops": 680067072,
+        "tier": "S1",
+        "train_flops": 6575165433446400,
+        "train_targets": 94517091,
+        "updates": 6075,
+        "width": 256
+      },
+      {
+        "by_source": {
+          "scale-swe": 83861554,
+          "swe-rebench-v2": 116994565
+        },
+        "dev_flops": 18567143620608,
+        "heads": 3,
+        "layers": 3,
+        "parameters": 10042752,
+        "schedule_sha256": "68cadb86cf883bd032db790f59d5926eb62f33f3d6b1747175ad3e833a9ccbc6",
+        "smoke_flops": 680067072,
+        "tier": "S2",
+        "train_flops": 32724590631321600,
+        "train_targets": 200856119,
+        "updates": 12925,
+        "width": 384
+      },
+      {
+        "by_source": {
+          "scale-swe": 157823635,
+          "swe-rebench-v2": 220222151
+        },
+        "dev_flops": 34772055228416,
+        "heads": 4,
+        "layers": 4,
+        "parameters": 18902016,
+        "schedule_sha256": "247582adb68be58027b9f89a84e7e176976f2346dc980650ce7f963131a67ebd",
+        "smoke_flops": 680067072,
+        "tier": "S3",
+        "train_flops": 115383162535673856,
+        "train_targets": 378045786,
+        "updates": 24334,
+        "width": 512
+      },
+      {
+        "by_source": {
+          "scale-swe": 271262438,
+          "swe-rebench-v2": 378411259
+        },
+        "dev_flops": 57402237911040,
+        "heads": 5,
+        "layers": 5,
+        "parameters": 32483200,
+        "schedule_sha256": "1aa0945375efe41c7aa0caa65b922c00cf66747615ec1c496d922e6c0e866306",
+        "smoke_flops": 680067072,
+        "tier": "S4",
+        "train_flops": 327200583670824960,
+        "train_targets": 649673697,
+        "updates": 41801,
+        "width": 640
+      }
+    ],
+    "schema": "scaling-ladder/0.6",
+    "seed": 81043,
+    "tpp": 20
+  }
+}

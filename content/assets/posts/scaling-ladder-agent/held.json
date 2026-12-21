@@ -1,0 +1,42 @@
+{
+  "checkpoint": "1cecad2fc6bc19d78c86c1a28d230c9cd3f8467d2d315c539bad7e79f1d469d3",
+  "completed": true,
+  "dev_flops": 57402237911040,
+  "eval_targets": 330332,
+  "heads": 5,
+  "initial": "da6285302d6919b7c48b5ab09373691d1dc6c989937f42883f9fa2232b2c283f",
+  "job": "afb3ad3142e86f81149aef060c8d9c67f93cae2fcd098138fca3104db2d67678",
+  "layers": 5,
+  "nats": 347486.9950514355,
+  "panel_sha256": "cde06303728565ffc183e6106e2e998c759f40085e43c7cc65abf99d0d11dc9b",
+  "parameters": 32483200,
+  "plan_sha256": "be582e466841e426b71392eeef594eb6a45b2e26ba7175c95fa409ef80d15539",
+  "recipe": {
+    "batch": 2,
+    "context": 8192,
+    "head_dim": 128,
+    "optimizer": {
+      "base_width": null,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "clip": 1.0,
+      "eps": 1e-08,
+      "hidden_decay": 0.03,
+      "hidden_lr": 0.0003333333333333333,
+      "other_decay": 0.01,
+      "other_lr": 0.001
+    },
+    "vocab": 4096
+  },
+  "run": "p8a-flash-s4-20-81043-train-001",
+  "schedule_sha256": "1aa0945375efe41c7aa0caa65b922c00cf66747615ec1c496d922e6c0e866306",
+  "seed": 81043,
+  "smoke_flops": 680067072,
+  "tier": "S4",
+  "train_flops": 327200583670824960,
+  "train_targets": 649673697,
+  "updates": 41801,
+  "width": 640
+}

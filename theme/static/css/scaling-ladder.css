@@ -1,0 +1,66 @@
+/* Loaded on the Scaling Ladder article only. */
+.post__body [data-scaling-ladder] {
+  --i: var(--ink);
+  --s: var(--ink-soft);
+  --l: var(--line);
+  --o: var(--accent);
+  --v: #2045db;
+  --mono: var(--font-mono);
+  --plain: var(--font-sans);
+  margin-block: 2rem;
+}
+[data-scaling-ladder][hidden] { display: none; }
+[data-scaling-ladder] video { width: 100%; height: auto; display: block; border-radius: 0.5rem; }
+[data-scaling-ladder] .line { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+[data-scaling-ladder] .line > * { margin: 0; }
+[data-scaling-ladder] .tag { font-size: 0.88rem; color: var(--ink-muted); }
+[data-scaling-ladder] details code { display: block; white-space: normal; margin-top: 1rem; }
+[data-scaling-ladder] details { color: var(--s); }
+figure[data-scaling-ladder].interactive {font:16px/1.45 var(--plain);border:solid var(--l);border-width:1px 0;padding:24px 0}
+figure[data-scaling-ladder] h3 {margin:0;font-size:22px;letter-spacing:-.03em}
+figure[data-scaling-ladder] button {cursor:pointer;color:var(--i);background:white;font:500 14px var(--plain);border:1px solid #c0c0bd;border-radius:6px;padding:10px 15px;min-height:42px}
+figure[data-scaling-ladder] button:hover {border-color:var(--o)}
+figure[data-scaling-ladder] button[aria-pressed="true"] {background:var(--i);color:white;border-color:var(--i)}
+figure[data-scaling-ladder] :focus-visible {outline:3px solid var(--o);outline-offset:4px}
+figure[data-scaling-ladder] .modes {display:flex;gap:6px}
+figure[data-scaling-ladder].interactive p {margin:16px 0 0}
+figure[data-scaling-ladder] #pair-grid {margin:20px 0 0}
+figure[data-scaling-ladder] .pairrow {min-height:52px;font-variant-numeric:tabular-nums;display:grid;grid-template-columns:minmax(66px,13%) minmax(64px,15%) auto minmax(64px,15%);align-items:center;gap:5px;border-bottom:1px solid #ecece9}
+figure[data-scaling-ladder] .pairrow span {text-align:right;font-size:15px}
+figure[data-scaling-ladder] .pairrow span:nth-child(2) {text-align:center;color:var(--o)}
+figure[data-scaling-ladder] .pairrow:first-child {color:var(--s);font-size:13px;min-height:40px}
+figure[data-scaling-ladder] .pairrow:first-child span {font-size:13px;font-weight:500}
+figure[data-scaling-ladder] .pairrow span:first-child {text-align:left}
+figure[data-scaling-ladder] .track {margin:0 10px;height:1px;position:relative;background:#e0e0df}
+figure[data-scaling-ladder] .track i {display:block;position:absolute;width:12px;height:12px;top:-6px;left:var(--one);background:var(--i);border-radius:50%;margin-left:-6px;transition:left .5s}
+figure[data-scaling-ladder] .track i:first-child {left:var(--four);background:white;border:2.5px solid var(--v)}
+figure[data-scaling-ladder].interactive .line+.line {margin-top:28px}
+figure[data-scaling-ladder] #mix-share {accent-color:var(--o);width:100%;margin:10px 0;height:28px;cursor:pointer}
+figure[data-scaling-ladder] #percent {color:var(--o);font:600 20px var(--mono)}
+figure[data-scaling-ladder] .tape {display:flex;gap:0;height:32px;background:#f8f8f8}
+figure[data-scaling-ladder] #guides {background:var(--i)}
+figure[data-scaling-ladder] #fresh {background:var(--v)}
+figure[data-scaling-ladder] #again {background:repeating-linear-gradient(125deg,#e4f6f3 0 6px,#008977 7px 9px)}
+figure[data-scaling-ladder] .keys {margin:12px 0 15px;display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--s);font:14px/1.4 var(--plain)}
+figure[data-scaling-ladder] .keys span::before {content:"";display:inline-block;margin-right:6px;width:11px;height:11px;background:var(--i)}
+figure[data-scaling-ladder] .keys span:nth-child(2)::before {background:var(--v)}
+figure[data-scaling-ladder] .keys span:nth-child(3)::before {background:repeating-linear-gradient(125deg,#e4f6f3 0 3px,#008977 4px 5px)}
+figure[data-scaling-ladder]#forecast .keys span:first-child::before {border-radius:50%}
+figure[data-scaling-ladder]#forecast .keys span:nth-child(2)::before {vertical-align:middle;width:18px;height:3px}
+figure[data-scaling-ladder]#forecast .keys span:nth-child(3)::before {background:#007166}
+figure[data-scaling-ladder] #plot {min-height:250px;margin-top:16px}
+figure[data-scaling-ladder] #plot svg {width:100%;display:block}
+figure[data-scaling-ladder] details {margin-top:18px}
+figure[data-scaling-ladder] summary {cursor:pointer;color:var(--o)}
+figure[data-scaling-ladder] code {font-size:13px;overflow-wrap:anywhere}
+@media (max-width: 700px) {
+  .post__body .table-wrap :is(th, td):not(:last-child) { padding-right: 0.5rem; }
+  [data-scaling-ladder] button { padding: 10px 12px; min-height: 44px; }
+  [data-scaling-ladder] .pairrow { grid-template-columns: 48px 55px auto 55px; }
+  [data-scaling-ladder] .pairrow span, [data-scaling-ladder] .pairrow:first-child span { font-size: 12px; }
+  [data-scaling-ladder] #pair-grid .track { margin: 0 2px; }
+  [data-scaling-ladder] .keys { gap: 4px 10px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-scaling-ladder] .track i { transition: none; }
+}

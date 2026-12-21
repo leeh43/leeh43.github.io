@@ -9,6 +9,10 @@
 {% for tag in post.tags %}
 <meta property="article:tag" content="{{ tag }}">
 {% endfor %}
+{% if "data-scaling-ladder" in post.html %}
+<link rel="stylesheet" href="{{ asset("assets/css/scaling-ladder.css") }}">
+<script defer src="{{ asset("assets/js/scaling-ladder.js") }}"></script>
+{% endif %}
 {% if "data-rep3d" in post.html %}
 <script defer src="{{ asset("assets/js/rep3d.js") }}"></script>
 {% endif %}

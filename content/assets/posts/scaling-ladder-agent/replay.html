@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="description" content="Compare two forecasts against a fourth model size on 44 software projects.">
+<link rel="canonical" href="https://leeh43.github.io/assets/posts/scaling-ladder-agent/replay.html">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Scaling Ladder Agent · Flash</title>
+<style>
+:root{--bg:#f9f8f2;--ink:#161c34;--muted:#4c556e;--line:#cdd1da;--blue:#1b3ac5;--lime:#daf76b;--orange:#b83c0a;--sky:#c0d6ff;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1170px,92vw);margin:auto}
+header,footer,.row,.switch,.stepper,.chips{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:740;letter-spacing:-.04em;font-size:22px}
+.mark{display:flex;gap:3px;align-items:flex-end;height:22px}
+.mark i{width:5px;background:var(--blue);height:100%}
+.mark i:first-child{height:25%}.mark i:nth-child(2){height:50%}.mark i:nth-child(3){height:75%}
+.kicker,th,.dim,footer{font:12px/1.5 var(--mono);letter-spacing:.055em;color:var(--muted);text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5vw,66px);line-height:1.06;letter-spacing:-.036em;max-width:760px;text-wrap:balance;margin:13px 0 15px}
+em{font-family:Charter,Georgia,serif;font-weight:normal;letter-spacing:-.032em;color:var(--blue)}
+h2{font-size:clamp(24px,3vw,40px);letter-spacing:-.04em;line-height:1.14}
+h3{font-size:22px;letter-spacing:-.03em;line-height:1.16;margin:0 0 10px}
+p{max-width:72ch;color:var(--muted)}
+.hero{padding:30px 0 20px;display:flex;align-items:center;gap:30px;justify-content:space-between}
+.hero p{font-size:17px;max-width:67ch}
+#stack{width:30%;flex-shrink:0;max-width:342px}
+#stack .hollow{fill:var(--bg);stroke:var(--blue);stroke-width:1.6}
+#stack .filled{fill:var(--blue);stroke:var(--bg);stroke-width:1}
+@media(max-width:940px){#stack{display:none}}
+button,select{font:inherit;cursor:pointer;color:inherit}
+button{background:transparent;border:none;min-height:44px;padding:10px 0;font-weight:650;letter-spacing:-.02em}
+button:hover{color:var(--blue)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+button:disabled{cursor:default;opacity:.53}
+.switch{justify-content:start;gap:24px}
+.switch button{color:var(--muted);border-bottom:3px solid transparent}
+.switch button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.toolbar{border-bottom:1px solid var(--line);align-items:end}
+#plot{width:100%;display:block;margin:6px 0}
+svg text{font:13px var(--mono);fill:var(--muted)}
+svg .number{font:700 16px -apple-system,Arial,sans-serif;fill:var(--ink)}
+.chips{justify-content:flex-start;font-size:14px;color:var(--muted);gap:9px 21px}
+.chips b{display:inline-block;margin-right:5px}
+.blue{color:var(--blue)}.orange{color:var(--orange)}
+.graph{padding:20px 26px 18px 0;min-width:0}
+figure{margin:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 322px}
+aside{background:var(--blue);padding:28px;color:white;display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+aside .kicker,aside p{color:#dce5ff}
+aside p{font-size:15px;line-height:1.43}
+.action{display:flex;justify-content:space-between;align-items:center;width:100%;border-radius:6px;padding:12px 16px;background:var(--lime);color:var(--ink);gap:8px}
+.action:not(:disabled):hover{background:white;color:var(--ink)}
+.pair{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid #ffffff44;padding-top:8px;font-size:15px}
+.pair b{font-size:29px;letter-spacing:-.04em}
+aside h2{font-size:26px}
+#facts{display:grid;gap:8px}
+#verdict{line-height:1.18;letter-spacing:-.04em}
+#caption,#why{font-size:14px}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.scroll{overflow:auto;margin:20px 0 12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:12px 11px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:500}th:first-child,td:first-child{text-align:left;padding-left:1px}
+td:first-child{font-family:var(--mono);font-weight:600;color:var(--blue)}
+td:last-child{font-weight:650}
+select{border:1px solid var(--line);background:var(--bg);padding:9px;border-radius:5px;max-width:100%;font-size:15px;min-height:44px}
+#unit{max-width:100%}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.notes p{font-size:16px}.notes h3{margin-top:8px}
+.notes strong{color:var(--ink)}
+.stepper{justify-content:start;font:14px var(--mono)}
+.stepper button{border:1px solid var(--line);padding:8px 14px;border-radius:6px}
+#config{margin:8px 0 16px}
+summary{cursor:pointer;font-weight:650;color:var(--blue);font-size:18px;padding:15px 0}
+code{font:14px var(--mono);overflow-wrap:anywhere}
+footer{padding:26px 0 40px;text-transform:none;letter-spacing:0}
+[hidden]{display:none!important}
+@media(max-width:850px){figure{grid-template-columns:1fr}.graph{padding:18px 0}.hero{padding-top:23px}.hero p{font-size:16px}.switch{gap:15px}aside{padding:22px}.notes{grid-template-columns:1fr}aside p{max-width:none}.toolbar{gap:5px}#stage{display:none}.pair b{font-size:23px}.chips{gap:7px 12px}header{padding:15px 0}.brand{font-size:20px}}
+@media(max-width:480px){.kicker{font-size:11px}.switch{font-size:14px;gap:14px}header .kicker{display:none}h1{margin:12px 0}.hero{padding-bottom:15px}section{padding:26px 0}svg text{font-size:11px}svg .number{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span aria-hidden="true" class="mark"><i></i><i></i><i></i><i></i></span>Scaling Ladder Agent</div><span class="kicker">Flash study &nbsp; / &nbsp; 0.7</span></header>
+<main>
+<div class="hero"><div><div class="kicker">Open-SWE-Traces &nbsp; / &nbsp; Flash &nbsp; · &nbsp; Apple M5 Pro</div>
+<h1>Can three models predict <em>a fourth’s loss?</em></h1>
+<p>We froze two predictions before training our largest model. Replay the comparison on coding agent traces from 44 development repositories.</p></div>
+<svg id="stack" viewBox="0 0 348 203" aria-label="The four models have two, three, four and five layers"></svg></div>
+<div class="toolbar row">
+<div class="switch" aria-label="Chart view"><button aria-pressed="true" data-mode="loss">Forecast</button><button aria-pressed="false" data-mode="repos">44 repositories</button><button aria-pressed="false" data-mode="training">Training</button></div><span class="kicker" id="stage">01 / Before S4</span>
+</div>
+<figure>
+<div class="graph">
+<div class="chips" id="legend"></div>
+<svg id="plot" role="img" aria-label="Pooled development loss in nats per token by training compute"></svg>
+<p id="caption"></p>
+</div>
+<aside><div class="kicker" id="lock"></div>
+<div aria-live="polite"><h2 id="verdict">Compare the forecasts</h2><p id="decision"></p></div>
+<div id="facts"></div><button class="action" id="reveal">Reveal S4 <span>→</span></button>
+</aside></figure>
+<section>
+<div class="row"><h2>One recipe, four sizes</h2><label id="unit"><select id="metric" aria-label="Development metric"><option>All tokens · nats/token</option><option>Non-opening · nats/token</option><option>Tool arguments · nats/token</option><option>Tool arguments · nats/character</option><option>Tool arguments · bits/byte</option></select></label></div>
+<div class="scroll"><table><thead><tr><th>Size</th><th>Parameters</th><th>Width × depth</th><th>Updates</th><th>Targets</th><th>PFLOPs</th><th id="value">Dev NLL</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="why">Each size stops at the first full update reaching 20 valid targets per total parameter. FLOPs count dense training. All four sizes use nested prefixes of one training order, 8,192-token windows and fresh AdamW. Development scores pool 330,332 valid labels.</p>
+</section>
+<section class="notes">
+<div><div class="kicker">Earlier forecast</div><h3>Why we changed the fit</h3><p id="prior"></p></div>
+<div><div class="kicker">What this tests</div><h3>A prediction at one new size</h3><p id="scope"></p></div>
+</section>
+<section>
+<div class="kicker">Separate pilot &nbsp; / &nbsp; 66 repositories &nbsp; / &nbsp; Seed 41</div>
+<div class="row" style="margin:10px 0 14px"><h2>Replay the optimizer screen</h2><div class="stepper"><button id="back" aria-label="Previous trial">←</button><span id="count"></span><button id="forward" aria-label="Next trial">→</button></div></div>
+<p>This earlier experiment paired two head counts with two hidden learning rates. Step through its four measurements to see how the agent chose the next configuration. The main ladder used a separate fixed recipe.</p>
+<div class="scroll"><table><thead><tr><th>Trial</th><th>Heads</th><th>Hidden LR</th><th>Dev NLL</th><th>Non-opening NLL</th><th>Argument bits/byte</th></tr></thead><tbody id="screen"></tbody></table></div>
+<p id="config" aria-live="polite"></p>
+</section>
+<details><summary>How to audit the replay</summary><p>Run <code>python3 -m scaling_ladder demo</code> from the project root. Append <code>--reveal</code> to verify the held result. The log-log fit uses estimated training FLOPs and pooled development NLL. We judge both forecasts by absolute error. The release includes all observations so the reveal is a replay, with the original freeze recorded in Git.</p>
+<p style="margin-top:12px">Canonical forecast SHA-256<br><code id="sha"></code></p></details>
+<footer><span>NanoAgent-PreTrain &nbsp; / &nbsp; Development only</span><span>One training seed per size &nbsp; · &nbsp; 81043</span></footer>
+</main>
+<script type="application/json" id="data">{
+  "exposure": 20,
+  "forecast": {
+    "exponent": -0.31884250112692075,
+    "flat_ce": 1.2189675887117035,
+    "method": "logCE-logFLOPs-OLS-v1",
+    "predicted_ce": 0.823382895590907
+  },
+  "pin": "3eea42738a0089d109cfec5c40e5e4ab9e802833b2fce37a21a214feeca6eb66",
+  "previous": {
+    "closer": "flat",
+    "continuation": 0.3960735814634193,
+    "continuation_absolute_error": 0.8228940072482842,
+    "continuation_error": -0.8228940072482842,
+    "equal_error_at": 0.9687160052240494,
+    "flat": 1.5413584289846796,
+    "flat_absolute_error": 0.32239084027297604,
+    "flat_error": 0.32239084027297604,
+    "improves": true,
+    "observed": 1.2189675887117035,
+    "tie_with_s2": false
+  },
+  "rungs": [
+    {
+      "ce": 2.999923603138696,
+      "heads": 2,
+      "layers": 2,
+      "metrics": [
+        2.999923603138696,
+        3.0683461666669105,
+        3.081036649230013,
+        1.502733494053645,
+        2.167676770329267
+      ],
+      "parameters": 4725760,
+      "per_repo": [
+        2.847552053099257,
+        2.6427951591568215,
+        2.909303149407016,
+        3.0176570104822744,
+        2.7128631075376846,
+        2.92334911632486,
+        3.1053471523769516,
+        3.0739350101593743,
+        2.6707149588628334,
+        3.1778775156832193,
+        2.9930300336412605,
+        3.1042585039372828,
+        3.0867036249027624,
+        3.1604525606198273,
+        3.023052920956484,
+        3.206198222201161,
+        3.2034740581597587,
+        2.9079095630621055,
+        2.0134613017699974,
+        2.980835797101519,
+        3.0894728758968304,
+        3.1188069388598736,
+        3.150314231645224,
+        2.7908022553365193,
+        3.8237961817825585,
+        3.0231013427554303,
+        3.3454176760126257,
+        3.2271010016410173,
+        3.0470072141952045,
+        2.9738241175139284,
+        2.918579080750861,
+        2.793639896855333,
+        3.1104461895443345,
+        3.0232752348645704,
+        3.252501347582615,
+        3.151818719012857,
+        3.1791912266318247,
+        1.628142100552976,
+        2.9282113402981516,
+        3.424822897207203,
+        3.119957562760412,
+        3.3234701885042575,
+        3.239454714294845,
+        1.7494972230882186
+      ],
+      "tier": "S1",
+      "train": [
+        [
+          0.6287733613217769,
+          4.530276013650413
+        ],
+        [
+          1.8795518604414951,
+          3.9361437030553073
+        ],
+        [
+          3.123878381466685,
+          3.7186124374286518
+        ],
+        [
+          4.371946840296587,
+          3.5680830612041112
+        ],
+        [
+          5.6263326956933915,
+          3.4314805010240126
+        ],
+        [
+          6.880681202600217,
+          3.3506031063268287
+        ],
+        [
+          8.133317815547128,
+          3.290926613150016
+        ],
+        [
+          9.392909500270855,
+          3.2164025558027336
+        ],
+        [
+          10.655291424024918,
+          3.1565374507833366
+        ],
+        [
+          11.906260157096424,
+          3.125794618884423
+        ],
+        [
+          13.153613387053088,
+          3.072970331047467
+        ],
+        [
+          14.404312639660075,
+          3.0186604793470697
+        ],
+        [
+          15.652271803900325,
+          2.9862660023046956
+        ],
+        [
+          16.897238327803358,
+          2.968877938562815
+        ],
+        [
+          18.137034678020044,
+          2.8691150021413674
+        ],
+        [
+          19.37781309249729,
+          2.882214373267743
+        ]
+      ],
+      "train_flops": 6575165433446400,
+      "train_targets": 94517091,
+      "updates": 6075,
+      "width": 256
+    },
+    {
+      "ce": 1.5413584289846796,
+      "ci": [
+        -1.5457168215658106,
+        -1.3689058965558132
+      ],
+      "heads": 3,
+      "layers": 3,
+      "metrics": [
+        1.5413584289846796,
+        1.5721541988693781,
+        1.434563740544734,
+        0.6996888475215659,
+        1.0092935754959698
+      ],
+      "parameters": 10042752,
+      "per_repo": [
+        1.2553693035883184,
+        1.541451389979293,
+        1.4004086192811829,
+        1.5686336930502827,
+        1.0265201750366644,
+        1.0984415793777482,
+        1.5889369483304683,
+        1.709369289203999,
+        1.450534150992224,
+        1.6587811352502677,
+        1.2699145393647622,
+        1.7980066912778536,
+        1.6089390435678776,
+        1.3609051846540432,
+        1.880984252212174,
+        2.124609046487869,
+        2.03918527229147,
+        1.5981944620444577,
+        1.060712272188417,
+        1.3123156653145913,
+        2.294434459161712,
+        1.8759320753321824,
+        1.3787432427998376,
+        1.0269456511098922,
+        2.3256495844759395,
+        1.9288322018852053,
+        1.8281665616885132,
+        1.8018104408683824,
+        1.8143967523006523,
+        1.3245066988307825,
+        1.3523038097030595,
+        1.191134908019707,
+        0.8934723248598639,
+        1.3901011812567938,
+        1.6359919475256461,
+        1.6574090178264715,
+        1.9896077917739496,
+        0.8780748618078158,
+        1.9437357063877971,
+        2.1064378062230436,
+        1.2235721974683138,
+        1.9386626120079007,
+        1.498379975453259,
+        1.0244332115227037
+      ],
+      "tier": "S2",
+      "train": [
+        [
+          0.625257449352528,
+          4.2347141668181
+        ],
+        [
+          1.876040899944557,
+          3.5742838969724793
+        ],
+        [
+          3.128257672797257,
+          3.261679406918393
+        ],
+        [
+          4.38659114553461,
+          3.0943368528947293
+        ],
+        [
+          5.643113311968672,
+          2.93561226262939
+        ],
+        [
+          6.892872740459985,
+          2.783867091186475
+        ],
+        [
+          8.141495727465937,
+          2.619440892432013
+        ],
+        [
+          9.388903609289565,
+          2.482489343779727
+        ],
+        [
+          10.634536629003684,
+          2.367550975858892
+        ],
+        [
+          11.885424732184962,
+          2.2928599272275947
+        ],
+        [
+          13.140965693467288,
+          2.173324026046541
+        ],
+        [
+          14.392331106055392,
+          1.9851351656849743
+        ],
+        [
+          15.643543721880217,
+          1.7847839829726722
+        ],
+        [
+          16.88899835423597,
+          1.6381132084633714
+        ],
+        [
+          18.131197255493316,
+          1.5762639629340331
+        ],
+        [
+          19.37725859405868,
+          1.5285589122416265
+        ]
+      ],
+      "train_flops": 32724590631321600,
+      "train_targets": 200856119,
+      "updates": 12925,
+      "width": 384,
+      "wins": 44
+    },
+    {
+      "ce": 1.2189675887117035,
+      "ci": [
+        -0.342950379341865,
+        -0.3020934449327501
+      ],
+      "heads": 4,
+      "layers": 4,
+      "metrics": [
+        1.2189675887117035,
+        1.2414844122506938,
+        1.055759606469705,
+        0.5149323110802373,
+        0.7427842750810129
+      ],
+      "parameters": 18902016,
+      "per_repo": [
+        0.9773321326347136,
+        1.193285870044517,
+        1.1122649870164985,
+        1.2103157851619215,
+        0.7851801540665736,
+        0.8298635596199636,
+        1.2443228743702643,
+        1.3349898533331894,
+        1.1754384769798067,
+        1.3567131153844483,
+        0.905986749957711,
+        1.4430455971532867,
+        1.2898363357333102,
+        1.0472338058847788,
+        1.5165434599252734,
+        1.7865887459570364,
+        1.6782683846138682,
+        1.250416720157984,
+        0.8456847573769889,
+        0.8347721185186834,
+        1.961690248279485,
+        1.5440394403378868,
+        1.0152344188001277,
+        0.6858739993980848,
+        1.868875476833877,
+        1.6041631600178154,
+        1.533732189801795,
+        1.4726832321564713,
+        1.48247172763856,
+        1.0108785872287684,
+        1.0743686653288116,
+        0.8990858101956801,
+        0.7307404926595422,
+        1.0939056213215963,
+        1.335653523615694,
+        1.3429800535186343,
+        1.6202103866763962,
+        0.6847229552573519,
+        1.6593953205725065,
+        1.7140105634248206,
+        0.8091553169304213,
+        1.572039521288189,
+        1.1150820926663199,
+        0.8902835458453836
+      ],
+      "tier": "S3",
+      "train": [
+        [
+          0.6251789756182621,
+          4.152880009826236
+        ],
+        [
+          1.879228861090796,
+          3.4470554730256655
+        ],
+        [
+          3.134499013226949,
+          3.0281663089141357
+        ],
+        [
+          4.384244807537989,
+          2.65699967542805
+        ],
+        [
+          5.632318928309023,
+          2.4250149524148825
+        ],
+        [
+          6.884262821489517,
+          2.08419668601779
+        ],
+        [
+          8.13659873634643,
+          1.7109433130572544
+        ],
+        [
+          9.383062843667046,
+          1.561476366596185
+        ],
+        [
+          10.629449075696476,
+          1.4800545788941597
+        ],
+        [
+          11.88084210171021,
+          1.3973458637875962
+        ],
+        [
+          13.131116014291809,
+          1.3481210566603412
+        ],
+        [
+          14.380700476605247,
+          1.303581618231049
+        ],
+        [
+          15.631652279841473,
+          1.2711633469267736
+        ],
+        [
+          16.880753698441477,
+          1.2522897097444692
+        ],
+        [
+          18.128753991108674,
+          1.2265580571455725
+        ],
+        [
+          19.37661599164872,
+          1.212380498921494
+        ]
+      ],
+      "train_flops": 115383162535673856,
+      "train_targets": 378045786,
+      "updates": 24334,
+      "width": 512,
+      "wins": 44
+    },
+    {
+      "ce": 1.0519325861600919,
+      "ci": [
+        -0.17699358915781332,
+        -0.15722263673281905
+      ],
+      "heads": 5,
+      "layers": 5,
+      "metrics": [
+        1.0519325861600919,
+        1.0716475602755924,
+        0.8693010378061415,
+        0.4239896939406253,
+        0.6116005359905152
+      ],
+      "parameters": 32483200,
+      "per_repo": [
+        0.8635776765076331,
+        1.0273478615542544,
+        0.9266119780304847,
+        1.061004860428696,
+        0.6110691424548039,
+        0.7045254214125798,
+        1.0152030424508385,
+        1.1685062225802625,
+        1.0338782028858786,
+        1.1860187006572998,
+        0.7681519885600379,
+        1.2320510792859642,
+        1.1058461452289445,
+        0.8799461174385912,
+        1.3132474428109675,
+        1.5948490565825488,
+        1.509808956269295,
+        1.1142473891593627,
+        0.6812661425111256,
+        0.695183802896016,
+        1.8006789043939317,
+        1.3831381458462269,
+        0.8614012994237712,
+        0.5513091634200052,
+        1.6643394095223027,
+        1.4413272300704192,
+        1.39335730366241,
+        1.2402343823480688,
+        1.2825170195392115,
+        0.860448458788556,
+        0.9192185672926068,
+        0.7775825570170538,
+        0.583663802421907,
+        0.9451142915978625,
+        1.1275534139285806,
+        1.1768999313675834,
+        1.4164816600126715,
+        0.5850257912018182,
+        1.4196600628194305,
+        1.4963200160018282,
+        0.6222182470961488,
+        1.3841229670458466,
+        0.95616406075861,
+        0.7632880269175449
+      ],
+      "tier": "S4",
+      "train": [
+        [
+          0.6262675167471186,
+          3.887560777061914
+        ],
+        [
+          1.8787243559747808,
+          3.023526240638753
+        ],
+        [
+          3.1295874021032413,
+          2.4910001251838794
+        ],
+        [
+          4.37939459474436,
+          1.9266271027934414
+        ],
+        [
+          5.627795552778052,
+          1.5080211639438457
+        ],
+        [
+          6.876580324598562,
+          1.3735099468519212
+        ],
+        [
+          8.126436342478573,
+          1.2783816653391662
+        ],
+        [
+          9.374776746133385,
+          1.2252431309775083
+        ],
+        [
+          10.62417678984829,
+          1.1819104125998805
+        ],
+        [
+          11.873881360210817,
+          1.1518904056313917
+        ],
+        [
+          13.12312115185696,
+          1.1099795138070907
+        ],
+        [
+          14.371191831469806,
+          1.1020022759503136
+        ],
+        [
+          15.61768126292976,
+          1.0727778548327047
+        ],
+        [
+          16.869686899689686,
+          1.0636230147879857
+        ],
+        [
+          18.12456040353167,
+          1.0475203615188255
+        ],
+        [
+          19.37553957122451,
+          1.0319970761953607
+        ]
+      ],
+      "train_flops": 327200583670824960,
+      "train_targets": 649673697,
+      "updates": 41801,
+      "width": 640,
+      "wins": 44
+    }
+  ],
+  "score": {
+    "absolute_error_advantage": -0.061514688017573205,
+    "closer": "flat",
+    "flat_signed_error": 0.16703500255161163,
+    "forecast_sha256": "3eea42738a0089d109cfec5c40e5e4ab9e802833b2fce37a21a214feeca6eb66",
+    "improved": true,
+    "observed_ce": 1.0519325861600919,
+    "signed_error": -0.22854969056918484
+  },
+  "screen": [
+    {
+      "incumbent": null,
+      "next_recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "heads": 2,
+        "hidden_decay": 0.02,
+        "hidden_lr": 0.0005,
+        "job": "36a4b391485365732525b30a613e4db36d8a980b7c8d5309b189907bcfbc9a19",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "observed": [],
+      "stage": "anchor",
+      "tier": "M1",
+      "training_authorized": false
+    },
+    {
+      "incumbent": null,
+      "next_recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "heads": 2,
+        "hidden_decay": 0.02,
+        "hidden_lr": 0.0005,
+        "job": "36a4b391485365732525b30a613e4db36d8a980b7c8d5309b189907bcfbc9a19",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "observed": [
+        {
+          "argument_bpb": 3.368590994396467,
+          "heads": 2,
+          "hidden_lr": 0.001,
+          "nll": 4.5427737608823175,
+          "non_start_nll": 4.60479544913205,
+          "run": "p8a-flash-dense-pilot-002"
+        }
+      ],
+      "stage": "anchor",
+      "tier": "M1",
+      "training_authorized": false
+    },
+    {
+      "incumbent": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "heads": 2,
+        "hidden_decay": 0.02,
+        "hidden_lr": 0.0005,
+        "job": "36a4b391485365732525b30a613e4db36d8a980b7c8d5309b189907bcfbc9a19",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "next_recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 64,
+        "heads": 4,
+        "hidden_decay": 0.02,
+        "hidden_lr": 0.0005,
+        "job": "beb2efa13b38e9430335a0a51c5d73ab243cb84b802ecce068d42e86a8ae9c15",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "observed": [
+        {
+          "argument_bpb": 3.368590994396467,
+          "heads": 2,
+          "hidden_lr": 0.001,
+          "nll": 4.5427737608823175,
+          "non_start_nll": 4.60479544913205,
+          "regressions": [
+            "nll",
+            "non_start_nll",
+            "argument_bpb"
+          ],
+          "run": "p8a-flash-dense-pilot-002",
+          "selected": false
+        },
+        {
+          "argument_bpb": 3.2265217007414653,
+          "heads": 2,
+          "hidden_lr": 0.0005,
+          "nll": 4.303628063116974,
+          "non_start_nll": 4.401271505737029,
+          "regressions": [],
+          "run": "p8a-flash-dense-tune-trial-001",
+          "selected": true
+        }
+      ],
+      "stage": "heads",
+      "tier": "M1",
+      "training_authorized": false
+    },
+    {
+      "incumbent": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "heads": 2,
+        "hidden_decay": 0.02,
+        "hidden_lr": 0.0005,
+        "job": "36a4b391485365732525b30a613e4db36d8a980b7c8d5309b189907bcfbc9a19",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "next_recipe": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 64,
+        "heads": 4,
+        "hidden_decay": 0.01,
+        "hidden_lr": 0.001,
+        "job": "92618e3f9a9ae8b25f6df22d12aa4befc0e944fb7ad3268ddbe51eb6091fc3b8",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "observed": [
+        {
+          "argument_bpb": 3.368590994396467,
+          "heads": 2,
+          "hidden_lr": 0.001,
+          "nll": 4.5427737608823175,
+          "non_start_nll": 4.60479544913205,
+          "regressions": [
+            "nll",
+            "non_start_nll",
+            "argument_bpb"
+          ],
+          "run": "p8a-flash-dense-pilot-002",
+          "selected": false
+        },
+        {
+          "argument_bpb": 3.2265217007414653,
+          "heads": 2,
+          "hidden_lr": 0.0005,
+          "nll": 4.303628063116974,
+          "non_start_nll": 4.401271505737029,
+          "regressions": [],
+          "run": "p8a-flash-dense-tune-trial-001",
+          "selected": true
+        },
+        {
+          "argument_bpb": 3.2398679350428323,
+          "heads": 4,
+          "hidden_lr": 0.0005,
+          "nll": 4.319834122755292,
+          "non_start_nll": 4.415777202422349,
+          "regressions": [
+            "nll",
+            "non_start_nll",
+            "argument_bpb"
+          ],
+          "run": "p8a-flash-dense-tune-trial-002",
+          "selected": false
+        }
+      ],
+      "stage": "heads",
+      "tier": "M1",
+      "training_authorized": false
+    },
+    {
+      "incumbent": {
+        "batch": 2,
+        "context": 8192,
+        "head_dim": 128,
+        "heads": 2,
+        "hidden_decay": 0.02,
+        "hidden_lr": 0.0005,
+        "job": "36a4b391485365732525b30a613e4db36d8a980b7c8d5309b189907bcfbc9a19",
+        "layers": 2,
+        "optimizer": "AdamW 0.9/0.999 eps=1e-8 clip=1 constant",
+        "other_decay": 0.01,
+        "other_lr": 0.001,
+        "seed": 41,
+        "steps": 442,
+        "targets": 6846840,
+        "tier": "M1",
+        "train_flops": 478390637297664,
+        "width": 256
+      },
+      "next_recipe": null,
+      "observed": [
+        {
+          "argument_bpb": 3.368590994396467,
+          "heads": 2,
+          "hidden_lr": 0.001,
+          "nll": 4.5427737608823175,
+          "non_start_nll": 4.60479544913205,
+          "regressions": [
+            "nll",
+            "non_start_nll",
+            "argument_bpb"
+          ],
+          "run": "p8a-flash-dense-pilot-002",
+          "selected": false
+        },
+        {
+          "argument_bpb": 3.2265217007414653,
+          "heads": 2,
+          "hidden_lr": 0.0005,
+          "nll": 4.303628063116974,
+          "non_start_nll": 4.401271505737029,
+          "regressions": [],
+          "run": "p8a-flash-dense-tune-trial-001",
+          "selected": true
+        },
+        {
+          "argument_bpb": 3.2398679350428323,
+          "heads": 4,
+          "hidden_lr": 0.0005,
+          "nll": 4.319834122755292,
+          "non_start_nll": 4.415777202422349,
+          "regressions": [
+            "nll",
+            "non_start_nll",
+            "argument_bpb"
+          ],
+          "run": "p8a-flash-dense-tune-trial-002",
+          "selected": false
+        },
+        {
+          "argument_bpb": 3.3083926517124542,
+          "heads": 4,
+          "hidden_lr": 0.001,
+          "nll": 4.467329723353722,
+          "non_start_nll": 4.533854005766733,
+          "regressions": [
+            "nll",
+            "non_start_nll",
+            "argument_bpb"
+          ],
+          "run": "p8a-flash-dense-tune-trial-003",
+          "selected": false
+        }
+      ],
+      "stage": "review",
+      "tier": "M1",
+      "training_authorized": false
+    }
+  ],
+  "seed": 81043
+}
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), data=JSON.parse(el("data").textContent), sizes=data.rungs, f=data.forecast;
+let reveal=false, mode="loss", trial=1;
+const fix=(x,d=4)=>x.toFixed(d), fmt=x=>x.toLocaleString("en-US"), show=()=>sizes.slice(0,reveal?4:3);
+const tags=["Dev NLL","Non-opening NLL","Arg. NLL","Nats/char","Bits/byte"];
+const colors=["#8195cc","#5672d0","#1b3ac5","#b83c0a"];
+function draw(){
+  const host=el("plot"), w=host.clientWidth, small=w<480,h=small?318:350;
+  host.setAttribute("height",h);
+  const left=small?37:48,right=w-(small?24:35),top=37,base=h-75;
+  const mark=(k,attr,s)=>{const obj=document.createElementNS("http://www.w3.org/2000/svg",k);
+    Object.entries(attr).forEach(([a,b])=>obj.setAttribute(a,b));if(s!==undefined)obj.textContent=s;host.appendChild(obj);return obj};
+  const label=(x,y,t,cl="",a="middle")=>mark("text",{x,y,"text-anchor":a,"class":cl},t);
+  const line=(x1,y1,x2,y2,col,dash="",thick=1)=>mark("line",{x1,y1,x2,y2,stroke:col,"stroke-width":thick,"stroke-dasharray":dash});
+  const path=(points,col,width=1,opacity=1)=>mark("polyline",{points:points.map(p=>p.join(",")).join(" "),fill:"none",stroke:col,"stroke-width":width,opacity,"stroke-linejoin":"round"});
+  const key=(icon,text,tone)=>'<span><b style="color:'+tone+'">'+icon+'</b>'+text+'</span>';
+  const list=show(),blue="#2045db",ink="#14223d",grid="#d9dbe1",green="#007166";
+  const train=mode==="training", repos=mode==="repos";
+  // All observed block midpoints and losses are positive. Fix both domains
+  // on either side of the reveal so the lower model positions never change.
+  const logScale=(lo,hi,a,b)=>value=>a+(b-a)*Math.log(value/lo)/Math.log(hi/lo);
+  const cost=logScale(sizes[0].train_flops,sizes[3].train_flops,left,right);
+  const x=i=>cost(sizes[i].train_flops), xx=logScale(.5,20,left,right);
+  const [low,high]=train?[.9,5]:repos?[.5,4.25]:[.64,3.8];
+  const y=logScale(low,high,base,top);
+  const ticks=train?[1,1.5,2,3,4,5]:repos?[.5,.75,1,1.5,2,3,4]:[.75,1,1.5,2,3];
+  host.replaceChildren();
+  label(2,17,(train?"Training":"Dev")+" loss · nats/token · log scale","","start");
+  label((left+right)/2,h-7,train?"Targets per parameter · log scale":"Training PFLOPs · log scale");
+  for(const t of ticks){line(left,y(t),right,y(t),grid);label(left-8,y(t)+4,t,"","end")}
+  if(train){
+    for(const v of [.5,1,2,5,10,20])label(xx(v),base+24,v);
+    list.forEach((r,i)=>{path(r.train.map(([u,v])=>[xx(u),y(v)]),colors[i],2.6);});
+    el("legend").innerHTML=list.map((r,i)=>key("━",r.tier,colors[i])).join("");
+    el("caption").textContent="Each trace follows one model through 16 blocks of training. Points show the mean pre-update loss at each block’s midpoint. These are observed trajectories, so their slopes can change.";
+    host.setAttribute("aria-label","Log–log plot of training loss against valid targets per parameter");
+    return;
+  }
+  sizes.forEach((r,i)=>{line(x(i),top,x(i),base,grid,"3 4");label(x(i),base+21,r.tier);label(x(i),base+40,fix(r.train_flops/1e15,1))});
+  if(repos){
+    for(let j=0;j<44;j++)path(list.map((r,i)=>[x(i),y(r.per_repo[j])]),"#637fcf",1,.36);
+    path(list.map((r,i)=>[x(i),y(r.ce)]),blue,2.7);
+    el("legend").innerHTML=key("━","Pooled NLL",blue)+key("━","Per repository","#8195cc");
+    el("caption").textContent="Both axes are logarithmic. Lines connect measured project losses. Loss fell on "+list.slice(1).map((r,i)=>r.wins+" of 44 at "+r.tier).join(", ")+".";
+    host.setAttribute("aria-label","Log–log plot of 44 repository losses and pooled loss against training compute");
+  }else{
+    const y0=f.predicted_ce*Math.pow(sizes[0].train_flops/sizes[3].train_flops,f.exponent);
+    line(x(0),y(y0),x(3),y(f.predicted_ce),blue,"",2.7).id="power-fit";
+    const fx=x(3),fy=y(f.predicted_ce);
+    mark("path",{d:"M"+fx+" "+(fy-7)+"l7 7 -7 7 -7 -7Z",fill:blue});
+    mark("rect",{id:"repeat-s3",x:fx-5,y:y(f.flat_ce)-5,width:10,height:10,fill:green});
+    el("legend").innerHTML=key("●","Measured",ink)+key("◆","Power law",blue)+key("■","Repeat S3",green);
+    el("caption").textContent="The blue line fits S1–S3. Its log–log slope is "+fix(f.exponent).replace("-","−")+". The square predicts no improvement over S3. The dots show actual losses.";
+    host.setAttribute("aria-label","Log–log plot of measured development loss and the power law fitted to S1–S3. The square repeats S3 at S4.");
+  }
+  list.forEach((r,i)=>{mark("circle",{cx:x(i),cy:y(r.ce),r:6,fill:repos?blue:ink,stroke:"#f9f8f2","stroke-width":1.5});
+    // The decision panel gives S4's value. Keep all three markers distinct.
+    if(i===3&&!repos)return;
+    const textY=y(r.ce)+(i===1?25:i===3?29:-14);
+    if(!repos||!small)label(x(i),textY,fix(r.ce,small?2:4),"number",i===0?"start":i===3?"end":"middle")});
+}
+function table(){
+  const index=el("metric").selectedIndex;
+  el("value").textContent=tags[index];
+  el("rows").innerHTML=sizes.map((r,i)=>"<tr>"+[r.tier,fmt(r.parameters),r.width+" × "+r.layers,fmt(r.updates),
+    fmt(r.train_targets),fix(r.train_flops/1e15,2),i===3&&!reveal?"Held out":fix(r.metrics[index],5)].map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("");
+}
+function update(){
+  const s=data.score, last=sizes[3], rev=el("reveal");
+  el("stack").innerHTML=sizes.map((r,i)=>{
+    const x=38+i*89,y=160-i*15;
+    const shape='<path d="M-35 0 L0 -14 L35 0 V8 L0 22 L-35 8 Z M-35 0 L0 14 35 0 M0 14 V22"/>';
+    const block=Array.from({length:r.layers},(_,k)=>'<g transform="translate('+x+' '+(y-21*k)+')">'+shape+'</g>').join("");
+    return '<g class="'+(reveal||i<3?'filled':'hollow')+'">'+block+'</g><text x="'+x+'" y="'+(y+41)+'" text-anchor="middle">'+r.tier+'</text>';
+  }).join("");
+  el("lock").textContent=(reveal?"Verified":"Frozen")+"  /  "+data.pin.slice(0,12);
+  el("stage").textContent=reveal?"02 / With S4":"01 / Before S4";
+  el("verdict").textContent=reveal?(s.closer==="tie"?"Equal error":(s.closer==="power"?"Power fit":"Flat forecast")+" came closer"):"Which forecast wins?";
+  el("decision").textContent=reveal?"Absolute error in nats/token. The model’s measured loss was "+fix(s.observed_ce)+".":"Fit a power law to the first three losses or predict S3’s loss again. The smaller absolute error wins.";
+  const facts=reveal?[["Power error",Math.abs(s.signed_error)],["Flat error",Math.abs(s.flat_signed_error)]]:[["Power fit",f.predicted_ce],["Repeat S3",f.flat_ce]];
+  el("facts").innerHTML=facts.map(([name,value])=>'<div class="pair"><span>'+name+'</span><b>'+fix(value)+'</b></div>').join("");
+  rev.disabled=!s;rev.textContent=!s?"S4 pending":reveal?"←   Replay the forecast":"Reveal S4    →";
+  el("scope").textContent=(reveal?"S4 minus S3 was "+fix(last.ce-sizes[2].ce)+" nats/token. The paired 95% interval across repositories was ["+last.ci.map(v=>fix(v)).join(", ")+"]. ":"")+"A single training seed leaves run-to-run variation open. These measurements concern next-token prediction. Task completion and performance on a different dataset remain untested.";
+  table();draw();
+}
+function screen(){
+  const d=data.screen[trial], next=d.next_recipe;
+  el("screen").innerHTML=d.observed.map((r,i)=>"<tr>"+[i+1,r.heads,r.hidden_lr,fix(r.nll),fix(r.non_start_nll),fix(r.argument_bpb)].map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("");
+  el("config").textContent=next?"Next measurement — "+next.heads+" heads at hidden LR "+next.hidden_lr+". "+(trial===2?"The better two-head rate goes first under the new layout.":"The agent holds the weights, examples and budget fixed across trials."):"The reference won with two heads and a hidden rate of 0.0005. At 0.001, four heads had the lower loss. The preferred head count depended on the rate.";
+  el("count").textContent=trial+" / 4";el("back").disabled=trial===1;el("forward").disabled=trial===4;
+}
+el("prior").textContent="For S3 we extrapolated raw NLL against log compute. It predicted "+fix(data.previous.continuation)+" versus "+fix(data.previous.observed)+" measured. Repeating S2 was closer. We switched to log NLL for the S4 forecast after seeing that miss.";
+el("sha").textContent=data.pin;
+el("reveal").onclick=()=>{reveal=!reveal;update()};
+el("back").onclick=()=>{trial--;screen()};el("forward").onclick=()=>{trial++;screen()};
+el("metric").onchange=table;
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(c=>c.setAttribute("aria-pressed",b===c));draw()});
+window.addEventListener("resize",draw);screen();update();
+</script>
+</body>
+</html>
