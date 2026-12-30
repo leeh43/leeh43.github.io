@@ -13,6 +13,10 @@
 <link rel="stylesheet" href="{{ asset("assets/css/scaling-ladder.css") }}">
 <script defer src="{{ asset("assets/js/scaling-ladder.js") }}"></script>
 {% endif %}
+{% if "data-mix-horizon" in post.html %}
+<link rel="stylesheet" href="{{ asset("assets/css/mix-horizon.css") }}">
+<script defer src="{{ asset("assets/js/mix-horizon.js") }}"></script>
+{% endif %}
 {% if "data-rep3d" in post.html %}
 <script defer src="{{ asset("assets/js/rep3d.js") }}"></script>
 {% endif %}
